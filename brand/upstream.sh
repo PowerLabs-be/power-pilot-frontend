@@ -97,7 +97,7 @@ update() { # <version>
     theirs="$(git commit-tree "$theirs^{tree}" -p "refs/tags/$current" -p "$theirs" \
       -m "Home Assistant frontend $new replaces $current")"
   fi
-  git merge --quiet --no-commit --no-ff \
+  git -c merge.conflictStyle=zdiff3 merge --quiet --no-commit --no-ff \
     -m "Update to Home Assistant frontend $new" "$theirs" >/dev/null || true
   git rev-parse --quiet --verify MERGE_HEAD >/dev/null || fail "git could not merge $new"
   sed -i.bak "s/${current//./\\.}/$new/" NOTICE.md

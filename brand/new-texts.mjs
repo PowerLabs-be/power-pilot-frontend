@@ -55,7 +55,7 @@ for (const [key, text] of Object.entries(after)) {
   }
 }
 for (const key of [...KEEP, ...KEEP_FIRST, ...Object.keys(OWN_TEXTS)]) {
-  if (!(key in after)) {
+  if (key in before && !(key in after)) {
     console.log(`gone, remove it from rules.json or own-texts.json: ${key}`);
   }
 }

@@ -9,12 +9,21 @@
 // translation, or worse, one that belongs to the old English. It gets ours from
 // brand/own-texts.json, or else our English.
 
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  glob,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { list } from "tar";
 import { recoverTranslations } from "./recover-translations.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -94,6 +103,11 @@ if (process.argv[2] === "--pin") {
   if (!landingPage && !prerelease) {
     throw new Error(`Upstream is still building ${version}, try again later`);
   }
+  if (!landingPage) {
+    console.warn(
+      `${version} is a beta. Test with it, but do not publish: brand/build.sh stops because the landing page is only in English.`
+    );
+  }
   const pin = {
     version,
     build: 1,
@@ -118,28 +132,24 @@ if (!pyproject.includes(`"${pin.version}"`)) {
   );
 }
 
-const BUILT_FILE =
-  /static\/translations\/(?:.+\/)?([A-Za-z0-9-]+)-[0-9a-f]{32}\.json$/;
+const BUILT_FILE = /([A-Za-z0-9-]+)-[0-9a-f]{32}\.json$/;
 
-// Collects the flat texts per language from the built files in a tarball.
+// Collects the flat texts per language from the built files in a tarball. With
+// the tar of the system, because the npm package changes with every version.
 const readBuilt = async (file, languages, prefix = "") => {
-  await list({
-    file,
-    filter: (path) => BUILT_FILE.test(path),
-    onReadEntry: (entry) => {
-      const language = entry.path.match(BUILT_FILE)[1];
-      const chunks = [];
-      entry.on("data", (chunk) => chunks.push(chunk));
-      entry.on("end", () => {
-        const texts = (languages[language] ??= {});
-        for (const [key, value] of Object.entries(
-          JSON.parse(Buffer.concat(chunks).toString("utf-8"))
-        )) {
-          texts[prefix + key] = value;
-        }
-      });
-    },
-  });
+  const folder = await mkdtemp(join(tmpdir(), "translations-"));
+  execFileSync("tar", ["-xzf", file, "-C", folder]);
+  for await (const path of glob("**/static/translations/**/*.json", {
+    cwd: folder,
+  })) {
+    const texts = (languages[path.match(BUILT_FILE)[1]] ??= {});
+    for (const [key, value] of Object.entries(
+      JSON.parse(await readFile(join(folder, path), "utf-8"))
+    )) {
+      texts[prefix + key] = value;
+    }
+  }
+  await rm(folder, { recursive: true });
 };
 
 await mkdir(downloadDir, { recursive: true });
