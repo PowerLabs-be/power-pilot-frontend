@@ -28,6 +28,7 @@ A text about the cloud service becomes empty in every language when its **Englis
    The files are the `.tar.gz` of [home-assistant-frontend on PyPI](https://pypi.org/project/home-assistant-frontend/#files) and `home_assistant_frontend_landingpage-<version>.tar.gz` of the [upstream release](https://github.com/home-assistant/frontend/releases).
 4. Change the version in `NOTICE.md`.
 5. `pnpm install --frozen-lockfile && brand/build.sh`
+   The build empties the files that the tests need. Before `pnpm test`, run `SKIP_FETCH_NIGHTLY_TRANSLATIONS=1 ./node_modules/.bin/gulp gen-icons-json build-translations build-locale-data gather-gallery-pages`.
 6. Read what the check reports. For a new text with the name Home Assistant, decide: our product (nothing to do), or the phone app, website or community (add the key to `keep` in `rules.json`). For a name in the code, change the source file.
 7. Commit and push. Then publish: push the tag `20261216.0+pp1`, or start the workflow by hand on the default branch.
 
