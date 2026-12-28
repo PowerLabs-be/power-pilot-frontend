@@ -181,11 +181,8 @@ def text_problem(key, text, language):
         return "names the cloud service" if text else None
     if CLOUD_IN_TEXT.search(text) or OWN_CLOUD.search(text):
         return "names the cloud service"
-    if key in KEEP_FIRST:
-        wrong = len(NAME_IN_TEXT.findall(text)) > 1
-    else:
-        wrong = NAME_IN_TEXT.search(PRODUCT.sub("", text))
-    if wrong:
+    names = len(NAME_IN_TEXT.findall(PRODUCT.sub("", text)))
+    if names > (key in KEEP_FIRST and not PRODUCT.search(text)):
         return "still has the old name"
     if not text and language == "en":
         return "empty"

@@ -28,12 +28,18 @@ const nameRegExp = (exception) =>
   );
 const NAME = nameRegExp(`(?!Assistant[ \\u00a0-](?:${RULES.productNames}))`);
 const FIRST_NAME = nameRegExp("");
+const PRODUCT = new RegExp(
+  `Home[ \\u00a0-]Assistant[ \\u00a0-](?:${RULES.productNames})`
+);
 const NAME_ONE_WORD = /\bHomeassistant\b/g;
 const NAME_POLISH_LOCATIVE = /Home([ \u00a0-])Assistancie/g;
 
-/** Replaces the product name in a text, if asked only after the first one. */
+/**
+ * Replaces the product name in a text. With `keepFirst` the first name stays,
+ * unless the text has a longer product name: that one always stays.
+ */
 export const brandText = (text, keepFirst = false) => {
-  if (keepFirst) {
+  if (keepFirst && !PRODUCT.test(text)) {
     const [first] = text.matchAll(FIRST_NAME);
     const end = first ? first.index + first[0].length : 0;
     return text.slice(0, end) + brandText(text.slice(end));

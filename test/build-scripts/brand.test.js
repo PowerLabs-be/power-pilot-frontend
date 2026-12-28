@@ -61,7 +61,11 @@ describe("brandText", () => {
       "Give the Home Assistant Companion app access to Home Assistant",
       "Give the Home Assistant Companion app access to Power Pilot",
     ],
-  ])("can leave the first name alone in %s", (text, expected) => {
+    [
+      "l'accesso a Home Assistant all'app Home Assistant Companion",
+      "l'accesso a Power Pilot all'app Home Assistant Companion",
+    ],
+  ])("can leave the name of the app alone in %s", (text, expected) => {
     expect(brandText(text, true)).toBe(expected);
     expect(brandText(expected, true)).toBe(expected);
   });

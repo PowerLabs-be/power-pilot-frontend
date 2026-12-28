@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Node and install
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Build resources
         env:
           SKIP_FETCH_NIGHTLY_TRANSLATIONS: "1"
@@ -76,7 +76,7 @@ jobs:
           python-version: "3.14"
       # No shared cache here: what we publish comes from the lockfile only.
       - name: Setup Node and install
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           cache: "false"
       - name: Build and check
