@@ -25,11 +25,25 @@ export interface HassioResolution {
   checks: ResolutionCheck[];
 }
 
+// The Supervisor reports these two on every Power Pilot system, because we have
+// our own version file and our own Core image. Core hides them too.
+const EXPECTED_UNSUPPORTED_REASONS = new Set<string>([
+  "custom_update_source",
+  "home_assistant_core_custom_image",
+]);
+
 export const fetchHassioResolution = async (
-  hass: HomeAssistant
-): Promise<HassioResolution> =>
-  hass.callWS({
+  hass: Pick<HomeAssistant, "callWS">
+): Promise<HassioResolution> => {
+  const resolution = await hass.callWS<HassioResolution>({
     type: "supervisor/api",
     endpoint: "/resolution/info",
     method: "get",
   });
+  return {
+    ...resolution,
+    unsupported: resolution.unsupported.filter(
+      (reason) => !EXPECTED_UNSUPPORTED_REASONS.has(reason)
+    ),
+  };
+};
