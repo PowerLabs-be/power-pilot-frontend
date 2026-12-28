@@ -1,10 +1,11 @@
 import type { PropertyValues, TemplateResult } from "lit";
 import { html, LitElement, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators";
+import { customElement, state } from "lit/decorators";
+import { consume } from "../common/decorators/consume";
 import { fireEvent } from "../common/dom/fire_event";
 import "../components/ha-alert";
-import { onboardAnalyticsStep } from "../data/onboarding";
-import type { HomeAssistant } from "../types";
+import { apiContext } from "../data/context";
+import type { HomeAssistantApi } from "../types";
 import "./onboarding-loading";
 
 const RETRY_INTERVAL = 5000;
@@ -15,7 +16,8 @@ const RETRY_INTERVAL = 5000;
  */
 @customElement("onboarding-skip-analytics")
 class OnboardingSkipAnalytics extends LitElement {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @consume({ context: apiContext, subscribe: true })
+  private _api!: HomeAssistantApi;
 
   @state() private _error?: string;
 
@@ -44,7 +46,7 @@ class OnboardingSkipAnalytics extends LitElement {
 
   private async _completeStep(): Promise<void> {
     try {
-      await onboardAnalyticsStep(this.hass);
+      await this._api.callApi("POST", "onboarding/analytics");
     } catch (err: any) {
       // 403: the step was already done, for example in another browser tab.
       if (err.status_code !== 403) {

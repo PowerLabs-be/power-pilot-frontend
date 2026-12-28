@@ -181,11 +181,7 @@ class HaOnboarding extends litLocalizeLiteMixin(HassElement) {
       `;
     }
     if (step.step === "analytics") {
-      return html`
-        <onboarding-skip-analytics
-          .hass=${this.hass}
-        ></onboarding-skip-analytics>
-      `;
+      return html` <onboarding-skip-analytics></onboarding-skip-analytics> `;
     }
     if (step.step === "integration") {
       return html`

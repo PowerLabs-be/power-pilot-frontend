@@ -1,24 +1,31 @@
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators";
+import { customElement, state } from "lit/decorators";
 import { isComponentLoaded } from "../../../common/config/is_component_loaded";
+import { consume } from "../../../common/decorators/consume";
+import { consumeLocalize } from "../../../common/decorators/consume-context-entry";
+import type { LocalizeFunc } from "../../../common/translations/localize";
 import { extractSearchParam } from "../../../common/url/search-params";
 import "../../../components/ha-card";
 import "../../../components/ha-spinner";
 import "../../../components/ha-switch";
 import "../../../components/item/ha-row-item";
 import { getConfigEntries } from "../../../data/config_entries";
-import {
-  fetchZwaveDataCollectionStatus,
-  setZwaveDataCollectionPreference,
-} from "../../../data/zwave_js";
+import { apiContext, configContext } from "../../../data/context";
+import type { ZWaveJSDataCollectionStatus } from "../../../data/zwave_js";
 import { haStyle } from "../../../resources/styles";
-import type { HomeAssistant } from "../../../types";
+import type { HomeAssistantApi, HomeAssistantConfig } from "../../../types";
 
 /** What is left of ha-config-analytics: Power Pilot itself sends no analytics. */
 @customElement("ha-config-zwave-data-collection")
 class ConfigZwaveDataCollection extends LitElement {
-  @property({ attribute: false }) public hass!: HomeAssistant;
+  @state() @consumeLocalize() private _localize!: LocalizeFunc;
+
+  @consume({ context: apiContext, subscribe: true })
+  private _api!: HomeAssistantApi;
+
+  @consume({ context: configContext, subscribe: true })
+  private _hassConfig!: HomeAssistantConfig;
 
   @state() private _zwaveEntryId?: string;
 
@@ -34,20 +41,20 @@ class ConfigZwaveDataCollection extends LitElement {
               outlined
               data-section="zwave"
               class=${this._highlightedSection === "zwave" ? "highlighted" : ""}
-              .header=${this.hass.localize(
+              .header=${this._localize(
                 "ui.panel.config.zwave_js.dashboard.data_collection.title"
               )}
             >
               <div class="card-content">
                 <p>
-                  ${this.hass.localize(
+                  ${this._localize(
                     "ui.panel.config.zwave_js.dashboard.data_collection.info",
                     {
                       documentation_link: html`<a
                         target="_blank"
                         href="https://zwave-js.github.io/node-zwave-js/#/data-collection/data-collection"
                         rel="noreferrer"
-                        >${this.hass.localize(
+                        >${this._localize(
                           "ui.panel.config.zwave_js.dashboard.data_collection.documentation_link"
                         )}</a
                       >`,
@@ -56,12 +63,12 @@ class ConfigZwaveDataCollection extends LitElement {
                 </p>
                 <ha-row-item>
                   <span slot="headline">
-                    ${this.hass.localize(
+                    ${this._localize(
                       "ui.panel.config.zwave_js.dashboard.data_collection.toggle_title"
                     )}
                   </span>
                   <span slot="supporting-text">
-                    ${this.hass.localize(
+                    ${this._localize(
                       "ui.panel.config.zwave_js.dashboard.data_collection.toggle_description"
                     )}
                   </span>
@@ -70,7 +77,7 @@ class ConfigZwaveDataCollection extends LitElement {
                       ? html`
                           <ha-switch
                             slot="end"
-                            .accessibleLabel=${this.hass.localize(
+                            .accessibleLabel=${this._localize(
                               "ui.panel.config.zwave_js.dashboard.data_collection.toggle_title"
                             )}
                             @change=${this._zwaveDataCollectionToggled}
@@ -97,20 +104,20 @@ class ConfigZwaveDataCollection extends LitElement {
   }
 
   private async _loadZwaveDataCollection() {
-    if (!isComponentLoaded(this.hass.config, "zwave_js")) {
+    if (!isComponentLoaded(this._hassConfig.config, "zwave_js")) {
       return;
     }
     try {
-      const entries = await getConfigEntries(this.hass, {
+      const entries = await getConfigEntries(this._api, {
         domain: "zwave_js",
       });
       const entry = entries.find((e) => !e.disabled_by);
       if (entry) {
         this._zwaveEntryId = entry.entry_id;
-        const status = await fetchZwaveDataCollectionStatus(
-          this.hass,
-          entry.entry_id
-        );
+        const status = await this._api.callWS<ZWaveJSDataCollectionStatus>({
+          type: "zwave_js/data_collection_status",
+          entry_id: entry.entry_id,
+        });
         this._zwaveDataCollectionOptIn =
           status.opted_in === true || status.enabled === true;
         if (this._highlightedSection === "zwave") {
@@ -138,11 +145,11 @@ class ConfigZwaveDataCollection extends LitElement {
   }
 
   private _zwaveDataCollectionToggled(ev: Event) {
-    setZwaveDataCollectionPreference(
-      this.hass,
-      this._zwaveEntryId!,
-      (ev.target as HTMLInputElement).checked
-    );
+    this._api.callWS({
+      type: "zwave_js/update_data_collection_preference",
+      entry_id: this._zwaveEntryId!,
+      opted_in: (ev.target as HTMLInputElement).checked,
+    });
   }
 
   static get styles(): CSSResultGroup {

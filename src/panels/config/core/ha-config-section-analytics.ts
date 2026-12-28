@@ -22,9 +22,7 @@ class HaConfigSectionAnalytics extends LitElement {
         .header=${this.hass.localize("ui.panel.config.analytics.caption")}
       >
         <div class="content">
-          <ha-config-zwave-data-collection
-            .hass=${this.hass}
-          ></ha-config-zwave-data-collection>
+          <ha-config-zwave-data-collection></ha-config-zwave-data-collection>
         </div>
       </hass-subpage>
     `;
