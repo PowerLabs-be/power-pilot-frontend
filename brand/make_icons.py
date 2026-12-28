@@ -77,12 +77,12 @@ class Image:
                         )
                 self._blend(x, y, color, inside / samples**2)
 
-    def logo(self, height, dark=BLACK):
+    def logo(self, height, dark=BLACK, light=GREEN):
         """Draw the logo in the middle, `height` is a share of the image."""
         scale = height * self.height / (BOTTOM - TOP)
         off_x = self.width / 2 - (LEFT + RIGHT) / 2 * scale
         off_y = self.height / 2 - (TOP + BOTTOM) / 2 * scale
-        for color, rects in ((GREEN, GREEN_RECTS), (dark, DARK_RECTS)):
+        for color, rects in ((light, GREEN_RECTS), (dark, DARK_RECTS)):
             shares = {}
             for x0, y0, x1, y1 in rects:
                 x0, x1 = x0 * scale + off_x, x1 * scale + off_x
@@ -196,6 +196,11 @@ def main():
         f'  <path fill="#1ea851" d="{GREEN_PATH}"/>\n'
         f'  <path class="bar" d="{DARK_PATH}"/>\n'
         "</svg>\n",
+    )
+    # Push notifications of a browser. Android uses only the shape.
+    write(
+        APP / "images/notification-badge.png",
+        Image(96, 96).logo(0.92, WHITE, WHITE).png(),
     )
     # Upstream's mascot in the voice assistant setup.
     for name in (
