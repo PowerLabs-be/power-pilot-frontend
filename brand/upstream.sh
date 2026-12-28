@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # This branch next to the release of Home Assistant that it is based on.
 #
-#   brand/upstream.sh own               list our own commits
-#   brand/upstream.sh update <version>  move to another release, on a new branch
+#   brand/upstream.sh own                list our own commits
+#   brand/upstream.sh backport <commit>  take over a fix that is not released yet,
+#                                        by the address of the merged commit on GitHub
+#   brand/upstream.sh update <version>   move to another release, on a new branch
 #
 # .github/README.md explains when and why.
 set -euo pipefail
@@ -10,6 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 url="${UPSTREAM_URL:-https://github.com/home-assistant/frontend}"
+numbered='\(#[0-9]+\)$' # the title of a complete pull request
 current="$(node -p 'require("./brand/upstream.json").version')"
 
 fail() {
@@ -38,7 +41,7 @@ in_version() { # <commit> <version>
   [[ -n "$original" ]] || return 1
   git merge-base --is-ancestor "$original" "refs/tags/$2" 2>/dev/null && return
   title="$(git log -1 --format=%s "$original" 2>/dev/null || git log -1 --format=%s "$1")"
-  [[ "$title" =~ \(#[0-9]+\)$ ]] &&
+  [[ "$title" =~ $numbered ]] &&
     [[ -n "$(git log -1 --format=%h --fixed-strings --grep="$title" "refs/tags/$2")" ]]
 }
 
@@ -58,6 +61,23 @@ own() {
     in_version "$commit" "$current" ||
       git log -1 --format='%h %cs %s' "$commit"
   done
+}
+
+backport() { # <commit, or its address on GitHub>
+  local id="${1%%[?#]*}" title
+  id="${id##*/}"
+  local where="On the page of the pull request, click the id in 'merged commit ... into dev' and copy the address"
+  [[ "$id" =~ ^[0-9a-f]{40}$ ]] || fail "this is not the address or the full id (40 characters) of a commit. $where"
+  git fetch --quiet --no-tags "$url" "$id" || fail "there is no commit $id in $url"
+  if git rev-parse --quiet --verify "$id^2" >/dev/null; then
+    fail "this commit only joins two branches, it is not a fix. $where"
+  fi
+  title="$(git log -1 --format=%s "$id")"
+  [[ "$title" =~ $numbered ]] ||
+    fail "this can be one part of a fix: the title '$title' has no number of a pull request. $where." \
+      "Sure that you want only this? git cherry-pick -x $id. An update does not remove it, so do that yourself"
+  git cherry-pick -x "$id" ||
+    fail "solve what git says, 'git add' the files and 'git cherry-pick --continue'. Leave the title as it is"
 }
 
 update() { # <version>
@@ -129,9 +149,10 @@ update() { # <version>
 
 case "${1:-}" in
   own) own ;;
+  backport) backport "${2:?usage: brand/upstream.sh backport <commit>}" ;;
   update) update "${2:?usage: brand/upstream.sh update <version>}" ;;
   *)
-    sed -n '2,7s/^# \{0,1\}//p' "$0"
+    sed -n '2,9s/^# \{0,1\}//p' "$0"
     exit 1
     ;;
 esac

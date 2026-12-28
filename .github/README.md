@@ -52,26 +52,25 @@ A language that we did not write shows our English. The build stops when you for
 
 ### Take over a fix that Home Assistant made but did not release yet
 
-Copy the full id of the commit, 40 characters, from their pull request.
+On the page of their pull request, click the id in "merged commit ... into dev", and copy the address. The ids in the list of commits are only parts of the fix.
 
 ```bash
-git fetch https://github.com/home-assistant/frontend <id>
-git cherry-pick -x <id>
+brand/upstream.sh backport <address>
 ```
 
-Do not forget `-x`, and leave the title as it is. The next update uses the id and the title to remove our copy. Does the fix change `en.json`? Then add our Dutch to `brand/own-texts.json`.
+This makes a commit with the id and the title of theirs. Leave both as they are: the next update uses them to remove our copy. Does the fix change `en.json`? Then add our Dutch to `brand/own-texts.json`.
 
 ### Release it
 
 1. In the same pull request, raise `build` in [brand/upstream.json](../brand/upstream.json): `20261125.7+pp1` becomes `+pp2`.
 2. After the merge, start the workflow [Power Pilot](workflows/power-pilot.yaml) by hand on `power-pilot`.
-3. In `power-pilot-core`, change `frontend` in `pins.json` to the new version and raise `rebuild`. Until then, nobody gets the fix.
+3. In `power-pilot-core`, change `frontend` in `pins.json` to the new version, raise `rebuild`, and release that Core. That includes the last step, in `power-pilot-version`. Until then, no device gets the fix.
 
 Forgot step 1? The workflow stops in the first minute and says so. A published version never changes.
 
 ### Remove one
 
-`git revert <commit>`, and release again. For a fix that we took over with `-x`, the update does it.
+`git revert <commit>`, and release again. For a fix that we took over with `backport`, the update does it.
 
 ## Move to a new version of Home Assistant
 
