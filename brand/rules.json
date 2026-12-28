@@ -1,0 +1,61 @@
+{
+  "keep": {
+    "Official phone app, or the name it has on another device": [
+      "ui.components.secure_connection_required.learn_more",
+      "ui.dialogs.matter-add-device.google_home.no_home_assistant",
+      "ui.dialogs.matter-add-device.google_home.redirect",
+      "ui.dialogs.matter-add-device.new.note",
+      "ui.dialogs.more_info_control.camera.app_microphone_error.unknown",
+      "ui.dialogs.more_info_control.camera.app_microphone_error.unsupported_stream_type",
+      "ui.panel.config.automation.editor.triggers.type.tag.description.picker",
+      "ui.panel.config.dashboard.companion.main",
+      "ui.panel.config.info.external_app_version",
+      "ui.panel.config.logs.detail.report_issue.frontend.introduction",
+      "ui.panel.config.matter.panel.mobile_app_commisioning",
+      "ui.panel.config.tag.detail.companion_apps",
+      "ui.panel.my.not_app",
+      "ui.panel.profile.mobile_app_settings"
+    ],
+    "The service at my.home-assistant.io": [
+      "ui.dialogs.shortcuts.other.my_link",
+      "ui.panel.marketplace.my.faq_link",
+      "ui.panel.my.faq_link",
+      "ui.tips.key_m_tip"
+    ],
+    "The website, forum or community of the Home Assistant project": [
+      "landing-page.ui.panel.page-onboarding.welcome.forums",
+      "ui.panel.config.blueprint.add.source_warning_description",
+      "ui.panel.config.integrations.home_assistant_website",
+      "ui.panel.marketplace.repository.community.made_by",
+      "ui.panel.marketplace.repository.community.made_by_community",
+      "ui.panel.page-onboarding.welcome.forums"
+    ]
+  },
+  "keepFirst": {
+    "First the phone app or the website, then our own product": [
+      "ui.panel.config.integrations.config_flow.no_config_flow",
+      "ui.panel.config.network.http.port_warning",
+      "ui.panel.page-authorize.authorizing_app"
+    ]
+  },
+  "productNames": "Connect Z(?:BT|WA)|SkyConnect\\b|Green\\b|Yellow\\b|Blue\\b|Voice Preview Edition|Cast\\b|Companion\\b|iOS\\b|Android\\b",
+  "override": {
+    "ui.panel.config.info.proud_part_of": {
+      "en": "Based on Home Assistant. Power Pilot is a product of Power Labs. It is not affiliated with or endorsed by the Home Assistant project or the Open Home Foundation.",
+      "nl": "Gebaseerd op Home Assistant. Power Pilot is een product van Power Labs. Het is niet verbonden aan en niet goedgekeurd door het Home Assistant-project of de Open Home Foundation.",
+      "fr": "Basé sur Home Assistant. Power Pilot est un produit de Power Labs. Il n'est ni affilié au projet Home Assistant ou à l'Open Home Foundation, ni approuvé par eux.",
+      "de": "Basiert auf Home Assistant. Power Pilot ist ein Produkt von Power Labs. Es ist weder mit dem Home-Assistant-Projekt oder der Open Home Foundation verbunden noch von ihnen empfohlen."
+    }
+  },
+  "hardwareManufacturerInCode": [],
+  "nameInCode": [
+    "\\[\"Home Assistant OS\",\"Home Assistant Supervised\"\\]\\.includes",
+    "\\.replace\\(\"Home Assistant\",",
+    "\"Home Assistant (?:starting|stopping)",
+    "\"Home Assistant Cast\"",
+    "\"Home Assistant (?:Blue / ODROID-N2|Yellow)\"",
+    "home_assistant:[^<]{1,20}<b>Home Assistant</b>",
+    "for the following Home Assistant ",
+    "Home Assistant responded with "
+  ]
+}

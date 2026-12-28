@@ -7,6 +7,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { PassThrough, Transform } from "node:stream";
 import { finished } from "node:stream/promises";
+import { brandTranslations } from "../../brand/translations.mjs";
 import env from "../env.cjs";
 import paths from "../paths.cjs";
 import { mergeTranslations } from "./merge-translations.js";
@@ -78,7 +79,9 @@ class MergeJSON extends Transform {
       this._objects,
       this._prune
     );
-    this._outFile.contents = Buffer.from(JSON.stringify(mergedObj));
+    this._outFile.contents = Buffer.from(
+      JSON.stringify(brandTranslations(mergedObj, this._stem))
+    );
     this._outFile.stem = this._stem;
     callback(null, this._outFile);
   }

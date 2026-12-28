@@ -10,6 +10,7 @@ import gulp from "gulp";
 import { minify } from "html-minifier-terser";
 import template from "lodash.template";
 import { dirname, extname, resolve } from "node:path";
+import { brandText } from "../../brand/translations.mjs";
 import { htmlMinifierOptions, terserOptions } from "../bundle.cjs";
 import paths from "../paths.cjs";
 
@@ -69,7 +70,8 @@ const getCommonTemplateVars = () => {
 
 const renderTemplate = (templateFile, data = {}) => {
   const compiled = template(
-    fs.readFileSync(templateFile, { encoding: "utf-8" })
+    // The template, not the result: that contains the user agent of the app.
+    brandText(fs.readFileSync(templateFile, { encoding: "utf-8" }))
   );
   return compiled({
     ...data,
