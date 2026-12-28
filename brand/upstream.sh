@@ -23,22 +23,27 @@ fetch() { # <version>
     fail "Home Assistant has no frontend version $1"
 }
 
-# Is this commit a copy of one that is part of the version?
+# Is this commit a copy of one that is in the version? Or did it remove the copy?
 in_version() { # <commit> <version>
-  local original
-  original="$(git log -1 --format=%B "$1" |
-    sed -nE 's/^\(cherry picked from commit ([0-9a-f]{40})\)$/\1/p' | tail -1)"
+  local text copy original
+  text="$(git log -1 --format=%B "$1")"
+  copy="$(sed -nE 's/^This reverts commit ([0-9a-f]{40})\.$/\1/p' <<<"$text")"
+  if [[ -n "$copy" ]]; then
+    in_version "$copy" "$2"
+    return
+  fi
+  original="$(sed -nE 's/^\(cherry picked from commit ([0-9a-f]{40})\)$/\1/p' <<<"$text" | tail -1)"
   [[ -n "$original" ]] &&
     git merge-base --is-ancestor "$original" "refs/tags/$2" 2>/dev/null
 }
 
 # Our commits: not in the version, and not in one that it replaced (see update)
-ours() { # [file]
+ours() { # [option of git log ...]
   local replaced
   replaced="$(git log --merges --format='%H' \
     --grep='^Home Assistant frontend [0-9.]* replaces [0-9.]*$')"
   # shellcheck disable=SC2086 # one argument for each commit
-  git log --no-merges --format='%h' HEAD --not "refs/tags/$current" $replaced -- "$@"
+  git log --no-merges --format='%h' HEAD --not "refs/tags/$current" $replaced "$@"
 }
 
 own() {
@@ -67,6 +72,23 @@ update() { # <version>
   git switch --quiet --create "update-$new"
   node brand/fetch-translations.mjs --pin "$new"
 
+  echo "== Texts to look at"
+  echo "${texts:-None}"
+  echo
+  # Almost half of them would be in conflict, because upstream went on with the
+  # same code. The new version has the fix itself.
+  echo "== Our backports that are part of $new, so ours are removed"
+  for commit in $(ours --grep='^(cherry picked from commit '); do
+    if in_version "$commit" "$new" && ! in_version "$commit" "$current"; then
+      git log -1 --format='%h %s' "$commit"
+      if ! git revert --no-edit "$commit" >/dev/null 2>&1; then
+        git revert --abort
+        echo "    was not removed. If it is in conflict, take the code of $new"
+      fi
+    fi
+  done
+  echo
+
   # Upstream copies fixes from its main line to the release. Git would see those
   # copies as our work and give conflicts in files that we never touched. This
   # tells it that the new version replaces the old one completely.
@@ -82,14 +104,6 @@ update() { # <version>
   rm NOTICE.md.bak
   git add NOTICE.md brand/upstream.json
 
-  echo "== Texts to look at"
-  echo "${texts:-None}"
-  echo
-  echo "== Backports that $new has too. In a conflict, take the version of Home Assistant"
-  for commit in $(ours); do
-    if in_version "$commit" "$new"; then git log -1 --format='%h %s' "$commit"; fi
-  done
-  echo
   echo "== New workflows of Home Assistant. Switch them off on GitHub after the merge"
   git diff --name-only --diff-filter=A "refs/tags/$current" "refs/tags/$new" -- .github/workflows
   echo
@@ -100,12 +114,12 @@ update() { # <version>
     echo "== Conflicts, with the commits of ours that touch the file"
     git diff --name-only --diff-filter=U | while IFS= read -r file; do
       echo "$file"
-      for commit in $(ours "$file"); do git log -1 --format='    %h %s' "$commit"; done
+      for commit in $(ours -- "$file"); do git log -1 --format='    %h %s' "$commit"; done
     done
     echo "What we changed in a file: git diff $current HEAD -- <file>"
     echo "Solve them, 'git add' the files and 'git commit'"
   fi
-  echo "Next: pnpm install --frozen-lockfile && brand/build.sh"
+  echo "Next: pnpm install --frozen-lockfile && brand/test.sh && brand/build.sh"
 }
 
 case "${1:-}" in
