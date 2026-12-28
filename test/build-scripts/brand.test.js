@@ -151,8 +151,8 @@ describe("check_build.py", () => {
           "print(*check.errors, sep='\\n')",
         code
       );
-    expect(errors('v="Works with Home Assistant"')).toMatch(/nameInCode/);
-    expect(errors('v="Works with Power Pilot"')).toBe("");
+    expect(errors('v="Some new Home Assistant thing"')).toMatch(/nameInCode/);
+    expect(errors('v="Some new Power Pilot thing"')).toBe("");
   });
 
   it("stops at our own image at an address of upstream", () => {
