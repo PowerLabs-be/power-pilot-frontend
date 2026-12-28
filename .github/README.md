@@ -18,7 +18,7 @@ You need Node, pnpm, and Python with the package `build`, on a Mac or Linux. On 
 
 ## Our own fixes
 
-A fix is one commit, and its message says why we need it. `brand/upstream.sh own` lists them all, and `git diff 20261125.7 -- src` shows every line that is not from Home Assistant.
+A fix is one commit, and its message says why we need it. `brand/upstream.sh own` lists them all, and `git diff <version> -- src`, with the version in [brand/upstream.json](../brand/upstream.json), shows every line that is not from Home Assistant.
 
 ### Make one
 
@@ -84,7 +84,7 @@ Forgot step 1? The workflow stops in the first minute and says so. A published v
    brand/upstream.sh update 20261223.0
    ```
 
-2. Solve the conflicts it lists. Nearly always: take the new code of Home Assistant and put our small change back. `git diff 20261125.7 HEAD -- <file>` shows what our change was.
+2. Solve the conflicts it lists. Nearly always: take the new code of Home Assistant and put our small change back. The script prints the command that shows what our change in a file was.
 3. Read the texts it lists. The build changes the name in all of them. Is a text about the phone app, the website or the community? Then add its key to `keep` in [brand/rules.json](../brand/rules.json).
 4. `git add` and `git commit`, unless there were no conflicts. Then `pnpm install --frozen-lockfile && brand/test.sh && brand/build.sh`. An error from the type check is a place that git merged, but where Home Assistant changed something that our code uses.
 5. Open a pull request, look at the interface, and merge it with **Create a merge commit**. Never with Squash or Rebase: git then forgets that we have this version, and the next update refuses to start.
