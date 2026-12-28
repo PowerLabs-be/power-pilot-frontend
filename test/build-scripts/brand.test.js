@@ -111,19 +111,19 @@ describe("brandTranslations", () => {
 });
 
 describe("check_build.py", () => {
-  // Texts as the build makes them, in the language that says it like that
-  const problem = (language, text) =>
+  const python = (code, ...args) =>
     execFileSync(
       "python3",
-      [
-        "-c",
-        "import sys; from check_build import text_problem;" +
-          "print(text_problem('some.key', *sys.argv[1:]))",
-        text,
-        language,
-      ],
-      { cwd: new URL("../../brand", import.meta.url), encoding: "utf-8" }
+      ["-c", `from check_build import *\n${code}`, ...args],
+      {
+        cwd: new URL("../../brand", import.meta.url),
+        encoding: "utf-8",
+      }
     ).trim();
+
+  // Texts as the build makes them, in the language that says it like that
+  const problem = (language, text) =>
+    python("print(text_problem('some.key', *sys.argv[1:]))", text, language);
 
   it.each([
     ["fr", "lorsqu'Home Assistant démarre"],
@@ -142,6 +142,38 @@ describe("check_build.py", () => {
     ["en", "Open 'Home Assistant'"],
   ])("accepts %s: %s", (language, text) => {
     expect(problem(language, brandText(text))).toBe("None");
+  });
+
+  it("says what to do with a new name in the code", () => {
+    const errors = (code) =>
+      python(
+        "check = Check('test', {'a.js': sys.argv[1].encode()}); check.code();" +
+          "print(*check.errors, sep='\\n')",
+        code
+      );
+    expect(errors('v="Works with Home Assistant"')).toMatch(/nameInCode/);
+    expect(errors('v="Works with Power Pilot"')).toBe("");
+  });
+
+  it("stops at our own image at an address of upstream", () => {
+    const errors = (code) =>
+      python(
+        `
+root = HERE.parent / "public"
+files = {}
+for path in (root / "static/power-pilot").rglob("*"):
+    if path.is_file():
+        name = path.relative_to(root).as_posix()
+        files[name] = files[name.replace("power-pilot/", "")] = path.read_bytes()
+check = Check("test", {**files, "a.js": sys.argv[1].encode()})
+check.images("public")
+print(*check.errors, sep="\\n")`,
+        code
+      );
+    expect(errors('src="/static/icons/favicon.ico"')).toMatch(
+      /^static\/icons\/favicon\.ico can still be the image of Home Assistant/
+    );
+    expect(errors('src="/static/power-pilot/icons/favicon.ico"')).toBe("");
   });
 });
 

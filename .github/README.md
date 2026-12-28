@@ -85,7 +85,7 @@ Forgot step 1? The workflow stops in the first minute and says so. A published v
 
 2. Solve the conflicts it lists. Nearly always: take the new code of Home Assistant and put our small change back. The script prints the command that shows what our change in a file was.
 3. Read the texts it lists. The build changes the name in all of them. Is a text about the phone app, the website or the community? Then add its key to `keep` in [brand/rules.json](../brand/rules.json).
-4. `git add` and `git commit`, unless there were no conflicts. Then `pnpm install --frozen-lockfile && brand/test.sh && brand/build.sh`. An error from the type check is a place that git merged, but where Home Assistant changed something that our code uses.
+4. `git add` and `git commit`, unless there were no conflicts. Then `pnpm install --frozen-lockfile && brand/test.sh && brand/build.sh`. An error from the type check is a place that git merged, but where Home Assistant changed something that our code uses. The build can also stop at a new name in the code, "name in code". Is it our own product? Then use `PRODUCT_NAME` from [src/util/brand.ts](../src/util/brand.ts). Must it stay, such as the name of a program or website of Home Assistant? Then add it to `nameInCode` in `brand/rules.json`.
 5. Open a pull request, look at the interface, and merge it with **Create a merge commit**. Never with Squash or Rebase: git then forgets that we have this version, and the next update refuses to start.
 6. Release it: steps 2 and 3 above. `build` is 1 again.
 

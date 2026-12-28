@@ -142,6 +142,12 @@ class Check:
         self.need(scanned > 0, "no code found")
         for context, names in sorted(found.items()):
             self.need(False, f"name in code: {context!r} in {sorted(names)[:2]}")
+        self.need(
+            not found,
+            "What to do with a name in code: our own product? Use PRODUCT_NAME from "
+            "src/util/brand.ts. The cloud service? Remove it. A name that must stay? "
+            "Add it to nameInCode in brand/rules.json",
+        )
 
     def pages(self, pages):
         """Check the HTML pages."""
