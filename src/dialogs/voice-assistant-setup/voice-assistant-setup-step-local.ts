@@ -62,7 +62,7 @@ export class HaVoiceAssistantSetupStepLocal extends LitElement {
       ${
         this._state === "INSTALLING"
           ? html`<img
-                src="/static/images/voice-assistant/update.png"
+                src="/static/power-pilot/images/voice-assistant/update.png"
                 alt="Power Pilot loading logo"
               />
               <h1>
@@ -81,7 +81,7 @@ export class HaVoiceAssistantSetupStepLocal extends LitElement {
               </p>`
           : this._state === "ERROR"
             ? html`<img
-                  src="/static/images/voice-assistant/error.png"
+                  src="/static/power-pilot/images/voice-assistant/error.png"
                   alt="Power Pilot error logo"
                 />
                 <h1>
@@ -115,7 +115,7 @@ export class HaVoiceAssistantSetupStepLocal extends LitElement {
                 >`
             : this._state === "NOT_SUPPORTED"
               ? html`<img
-                    src="/static/images/voice-assistant/error.png"
+                    src="/static/power-pilot/images/voice-assistant/error.png"
                     alt="Power Pilot error logo"
                   />
                   <h1>

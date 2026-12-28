@@ -48,7 +48,7 @@
   <body id="particles">
     <div class="content">
       <div class="header">
-        <img src="/static/icons/favicon-192x192.png" alt="Home Assistant" />
+        <img src="/static/power-pilot/icons/favicon-192x192.png" alt="Home Assistant" />
       </div>
       <ha-onboarding></ha-onboarding>
     </div>

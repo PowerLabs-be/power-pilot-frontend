@@ -151,14 +151,30 @@ class Check:
             for text in ("Open Home Foundation", "apple-itunes-app"):
                 self.need(text not in html, f"{page}: still has {text}")
 
-    def images(self, folder):
-        """Check that our images replaced the upstream ones."""
-        for path in sorted((HERE / folder).rglob("*")):
-            if path.is_file():
-                name = path.relative_to(HERE / folder).as_posix()
+    def images(self, public):
+        """Check that our images are in the build, and that our code uses them."""
+        ours = HERE.parent / public / "static/power-pilot"
+        names = [p.relative_to(ours).as_posix() for p in ours.rglob("*") if p.is_file()]
+        self.need(names, f"no images in {ours}")
+        for name in sorted(names):
+            for address in (f"static/power-pilot/{name}", f"static/{name}"):
                 self.need(
-                    self.files.get(name) == path.read_bytes(), f"{name} is not ours"
+                    self.files.get(address) == (ours / name).read_bytes(),
+                    f"{address} is not ours",
                 )
+        # A browser that was used with Home Assistant has the old image there
+        old = re.compile(f"static/({'|'.join(map(re.escape, names))})")
+        found = {}
+        for name, data in self.files.items():
+            if name.endswith((".js", ".html", ".xml")):
+                for match in old.finditer(data.decode("utf-8", "replace")):
+                    found.setdefault(match[0], set()).add(name)
+        for address, places in sorted(found.items()):
+            self.need(
+                False,
+                f"{address} can still be the image of Home Assistant in a browser, "
+                f"use static/power-pilot/ in the code: {sorted(places)[:2]}",
+            )
         hidden = [name for name in self.files if "/._" in f"/{name}"]
         self.need(not hidden, f"{len(hidden)} files that macOS added")
         logos = [name for name in self.files if REMOVED_LOGOS.match(name)]
@@ -244,7 +260,7 @@ def check_landing_page(path):
     check.translations("landing-page.")
     check.code()
     check.pages(("index.html",))
-    check.images("landing-page")
+    check.images("landing-page/public")
     return check.report()
 
 

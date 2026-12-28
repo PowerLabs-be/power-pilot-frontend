@@ -23,7 +23,7 @@ export class HaVoiceAssistantSetupStepChangeWakeWord extends LitElement {
   protected override render() {
     return html`<div class="padding content">
         <img
-          src="/static/images/voice-assistant/change-wake-word.png"
+          src="/static/power-pilot/images/voice-assistant/change-wake-word.png"
           alt="Power Pilot logo"
         />
         <h1>

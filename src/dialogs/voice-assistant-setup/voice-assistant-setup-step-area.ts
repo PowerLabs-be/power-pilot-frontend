@@ -18,7 +18,7 @@ export class HaVoiceAssistantSetupStepArea extends LitElement {
 
     return html`<div class="content">
         <img
-          src="/static/images/voice-assistant/area.png"
+          src="/static/power-pilot/images/voice-assistant/area.png"
           alt="Power Pilot logo"
         />
         <h1>

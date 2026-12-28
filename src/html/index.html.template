@@ -4,15 +4,15 @@
     <title>Home Assistant</title>
     <% if (useCacheRecovery) { %><%= renderTemplate("_bootstrap_recovery.html.template") %><% } %>
     <%= renderTemplate("_header.html.template") %>
-    <link rel="mask-icon" href="/static/icons/mask-icon.svg" color="#1ea851" />
+    <link rel="mask-icon" href="/static/power-pilot/icons/mask-icon.svg" color="#1ea851" />
     <link
       rel="apple-touch-icon"
-      href="/static/icons/favicon-apple-180x180.png"
+      href="/static/power-pilot/icons/favicon-apple-180x180.png"
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Home Assistant">
-    <meta name="msapplication-config" content="/static/icons/browserconfig.xml" />
+    <meta name="msapplication-config" content="/static/power-pilot/icons/browserconfig.xml" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="Home Assistant">
     <meta name="referrer" content="same-origin" />
@@ -39,7 +39,7 @@
     <div id="ha-launch-screen">
       <div class="ha-launch-screen-spacer-top"></div>
       <div class="ha-lockup">
-        <img class="ha-logo" src="/static/images/home-assistant-logo-loading.svg" alt="Home Assistant">
+        <img class="ha-logo" src="/static/power-pilot/images/home-assistant-logo-loading.svg" alt="Home Assistant">
       </div>
       <div id="ha-launch-screen-info-box" class="ha-launch-screen-spacer-bottom"></div>
     </div>

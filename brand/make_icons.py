@@ -9,9 +9,9 @@ import pathlib
 import struct
 import zlib
 
-HERE = pathlib.Path(__file__).parent
-APP = HERE / "public/static"
-LANDING_PAGE = HERE / "landing-page/static"
+ROOT = pathlib.Path(__file__).parent.parent
+APP = ROOT / "public/static/power-pilot"
+LANDING_PAGE = ROOT / "landing-page/public/static/power-pilot"
 
 GREEN = (0x1E, 0xA8, 0x51)
 BLACK = (0, 0, 0)
@@ -176,10 +176,10 @@ def main():
         icons / "browserconfig.xml",
         '<?xml version="1.0" encoding="utf-8"?>\n<browserconfig>\n'
         "  <msapplication>\n    <tile>\n"
-        '      <square70x70logo src="/static/icons/tile-win-70x70.png"/>\n'
-        '      <square150x150logo src="/static/icons/tile-win-150x150.png"/>\n'
-        '      <wide310x150logo src="/static/icons/tile-win-310x150.png"/>\n'
-        '      <square310x310logo src="/static/icons/tile-win-310x310.png"/>\n'
+        '      <square70x70logo src="/static/power-pilot/icons/tile-win-70x70.png"/>\n'
+        '      <square150x150logo src="/static/power-pilot/icons/tile-win-150x150.png"/>\n'
+        '      <wide310x150logo src="/static/power-pilot/icons/tile-win-310x150.png"/>\n'
+        '      <square310x310logo src="/static/power-pilot/icons/tile-win-310x310.png"/>\n'
         "      <TileColor>#ffffff</TileColor>\n"
         "    </tile>\n  </msapplication>\n</browserconfig>\n",
     )

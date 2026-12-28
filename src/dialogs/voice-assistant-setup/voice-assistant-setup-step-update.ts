@@ -66,7 +66,7 @@ export class HaVoiceAssistantSetupStepUpdate extends LitElement {
 
     return html`<div class="content">
       <img
-        src="/static/images/voice-assistant/update.png"
+        src="/static/power-pilot/images/voice-assistant/update.png"
         alt="Power Pilot loading logo"
       />
       <h1>

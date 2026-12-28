@@ -352,7 +352,7 @@ class DialogBackupOnboarding
         return html`
           <div class="welcome">
             <img
-              src="/static/images/voice-assistant/hi.png"
+              src="/static/power-pilot/images/voice-assistant/hi.png"
               alt="Power Pilot logo"
             />
             <h1>

@@ -38,7 +38,7 @@ export class HaVoiceAssistantSetupStepCheck extends LitElement {
       ${
         this._status === "timeout"
           ? html`<img
-                src="/static/images/voice-assistant/error.png"
+                src="/static/power-pilot/images/voice-assistant/error.png"
                 alt="Power Pilot error logo"
               />
               <h1>
@@ -70,7 +70,7 @@ export class HaVoiceAssistantSetupStepCheck extends LitElement {
                 >
               </div>`
           : html`<img
-                src="/static/images/voice-assistant/hi.png"
+                src="/static/power-pilot/images/voice-assistant/hi.png"
                 alt="Power Pilot hi logo"
               />
               <h1>

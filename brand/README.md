@@ -2,10 +2,11 @@
 
 [How to make a fix, release it, or move to a new version of Home Assistant](../.github/README.md) is on the first page of this repository.
 
-This branch is Home Assistant's frontend, at the tag in `upstream.json`, plus a thin layer that makes it Power Pilot. The layer has two parts:
+This branch is Home Assistant's frontend, at the tag in `upstream.json`, plus a thin layer that makes it Power Pilot. The layer has three parts:
 
-- **This folder** changes texts, page titles and images while building. Upstream never touches it, so it never conflicts.
-- **Small edits in `src/`** remove the cloud service, analytics and community links, and change names that are written in the code. These can conflict.
+- **This folder** changes texts and page titles while building, and puts our images over the upstream ones. Upstream never touches it, so it never conflicts.
+- **Our images** are in `public/static/power-pilot/` and, for the first start page, `landing-page/public/static/power-pilot/`. Upstream does not have those folders.
+- **Small edits in `src/`** remove the cloud service, analytics and community links, and change names and addresses of images that are written in the code. These can conflict.
 
 ## What happens where
 
@@ -19,7 +20,7 @@ This branch is Home Assistant's frontend, at the tag in `upstream.json`, plus a 
 | `own-texts.json`           | Our own texts and translations                                                                      |
 | `rules.json`               | Which texts keep the name Home Assistant and why                                                    |
 | `translations.mjs`         | Applies the rules and our own texts to every language, and to the page templates                    |
-| `assets.mjs`               | Puts `public/` and `landing-page/` over the upstream images and removes unused logos                |
+| `assets.mjs`               | Puts our images over the upstream ones too, and removes unused logos                                |
 | `make_icons.py`            | Draws all icons from the logo. Run it again when the logo changes                                   |
 | `test.sh`                  | Checks types and style and runs the unit tests, the same on your computer and in GitHub             |
 | `build.sh`                 | Builds everything in order, the same on your computer and in GitHub                                 |
@@ -33,4 +34,5 @@ A text about the cloud service becomes empty in every language when its **Englis
 
 - The update titles in `src/data/update.ts` must be the same as in Core. The frontend compares them to recognize the system updates.
 - The package keeps the name `home-assistant-frontend`. Core then accepts our wheel and does not install the upstream one over it.
+- Our code uses images at `/static/power-pilot/`, and Core does the same in the manifest of the web app. A browser keeps an image for a month, so at an address of upstream it can still show the Home Assistant logo. A `?` behind the address is not enough: the service worker ignores it.
 - Core keeps reporting installation types such as "Home Assistant OS". Only the display is ours (`src/util/brand.ts`).

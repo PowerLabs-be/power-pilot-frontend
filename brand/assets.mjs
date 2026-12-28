@@ -1,11 +1,12 @@
 // Puts the Power Pilot images over the upstream ones in the build output.
-// They live in their own folders, so an upstream merge never touches them.
+//
+// Our own pages and code use static/power-pilot/, which comes from the public
+// folder like every other file. A browser keeps an image for a month, so after
+// moving from Home Assistant it would still show the old one at the old address.
+// Core and custom cards do use the old addresses, so those get our images too.
 
 import fs from "fs-extra";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = fileURLToPath(new URL("..", import.meta.url));
 
 // Logos of Home Assistant, Nabu Casa and the Open Home Foundation that nothing
 // uses any more. A missing file stops the build: then upstream renamed it.
@@ -22,13 +23,12 @@ const REMOVE = {
   landingPage: ["static/icons/logo_ohf.svg", "static/icons/ohf.svg"],
 };
 
-const SOURCE = { app: "brand/public", landingPage: "brand/landing-page" };
-
 export const copyBrandAssets = (target, outputRoot) => {
   for (const file of REMOVE[target]) {
     fs.unlinkSync(join(outputRoot, file));
   }
-  fs.copySync(join(root, SOURCE[target]), outputRoot, {
+  const staticDir = join(outputRoot, "static");
+  fs.copySync(join(staticDir, "power-pilot"), staticDir, {
     filter: (from, to) => {
       if (fs.statSync(from).isFile() && !fs.existsSync(to)) {
         throw new Error(`${from} does not replace an upstream file`);

@@ -229,7 +229,7 @@ class DialogChangeBackupEncryptionKey extends LitElement implements HassDialog {
         return html`
           <div class="done">
             <img
-              src="/static/images/voice-assistant/hi.png"
+              src="/static/power-pilot/images/voice-assistant/hi.png"
               alt="Power Pilot logo"
             />
             <h1>
