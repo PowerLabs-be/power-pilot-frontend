@@ -27,7 +27,7 @@ const ROUTER_ROLES = new Set(["leader", "router", "reed"]);
 
 // HA is not a Matter node; the frontend synthesizes it as the graph root.
 export const HOME_ASSISTANT_NODE_ID = "ha";
-const HOME_ASSISTANT_LABEL = "Home Assistant";
+const HOME_ASSISTANT_LABEL = "Power Pilot";
 
 // bridged devices are not Matter nodes, so they are synthesized from the
 // device registry under an id that cannot collide with a topology node

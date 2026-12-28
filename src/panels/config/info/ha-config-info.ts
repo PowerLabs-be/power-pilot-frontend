@@ -1,12 +1,9 @@
 import {
-  mdiBug,
   mdiFileDocument,
   mdiHandsPray,
-  mdiHelp,
   mdiKeyboard,
   mdiNewspaperVariant,
   mdiOpenInNew,
-  mdiTshirtCrew,
 } from "@mdi/js";
 import type { CSSResultGroup, TemplateResult, PropertyValues } from "lit";
 import { LitElement, css, html, nothing } from "lit";
@@ -25,9 +22,9 @@ import { subscribeSystemHealthInfo } from "../../../data/system_health";
 import { showShortcutsDialog } from "../../../dialogs/shortcuts/show-shortcuts-dialog";
 import "../../../layouts/hass-subpage";
 import { panelIsReady } from "../../../layouts/panel-ready";
-import { mdiHomeAssistant } from "../../../resources/home-assistant-logo-svg";
 import { haStyle } from "../../../resources/styles";
 import type { HomeAssistant, Route } from "../../../types";
+import { installationTypeName, PRODUCT_NAME } from "../../../util/brand";
 import { documentationUrl } from "../../../util/documentation-url";
 
 const JS_TYPE = __BUILD__;
@@ -45,30 +42,6 @@ const PAGES = [
     path: "/developers/credits/",
     iconPath: mdiHandsPray,
     iconColor: "#3B808E",
-  },
-  {
-    name: "merch",
-    path: "/merch",
-    iconPath: mdiTshirtCrew,
-    iconColor: "#C65326",
-  },
-  {
-    name: "feature",
-    path: "/feature-requests",
-    iconPath: mdiHomeAssistant,
-    iconColor: "#0D47A1",
-  },
-  {
-    name: "bug",
-    path: "/issues",
-    iconPath: mdiBug,
-    iconColor: "#F1C447",
-  },
-  {
-    name: "help",
-    path: "/community",
-    iconPath: mdiHelp,
-    iconColor: "#B1345C",
   },
   {
     name: "license",
@@ -115,19 +88,14 @@ class HaConfigInfo extends LitElement {
       >
         <div class="content">
           <ha-card outlined class="header">
-            <a
-              href=${documentationUrl(this.hass, "")}
-              target="_blank"
-              rel="noreferrer"
+            <ha-logo-svg
+              title=${this.hass.localize(
+                "ui.panel.config.info.home_assistant_logo"
+              )}
+              .dark=${isDark}
             >
-              <ha-logo-svg
-                title=${this.hass.localize(
-                  "ui.panel.config.info.home_assistant_logo"
-                )}
-              >
-              </ha-logo-svg>
-            </a>
-            <p>Home Assistant</p>
+            </ha-logo-svg>
+            <p>${PRODUCT_NAME}</p>
             <ul class="versions">
               <li>
                 <span class="version-label"
@@ -191,17 +159,8 @@ class HaConfigInfo extends LitElement {
               }
             </ul>
           </ha-card>
-          <ha-card outlined class="ohf ${isDark ? "dark" : ""}">
-            <div>
-              ${this.hass.localize("ui.panel.config.info.proud_part_of")}
-            </div>
-            <a
-              href="https://www.openhomefoundation.org"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <img src="/static/icons/ohf.svg" alt="Open Home Foundation" />
-            </a>
+          <ha-card outlined class="based-on">
+            ${this.hass.localize("ui.panel.config.info.proud_part_of")}
           </ha-card>
 
           <ha-card outlined class="pages">
@@ -286,7 +245,9 @@ class HaConfigInfo extends LitElement {
 
     const unsubSystemHealth = subscribeSystemHealthInfo(this.hass, (info) => {
       if (info?.homeassistant) {
-        this._installationMethod = info.homeassistant.info.installation_type;
+        this._installationMethod = installationTypeName(
+          info.homeassistant.info.installation_type
+        );
         unsubSystemHealth.then((unsub) => unsub());
         panelIsReady(this);
       }
@@ -344,18 +305,9 @@ class HaConfigInfo extends LitElement {
           margin: 24px;
         }
 
-        .ohf {
+        .based-on {
+          color: var(--secondary-text-color);
           text-align: center;
-          padding-bottom: 5px;
-        }
-
-        .ohf img {
-          width: 100%;
-          max-width: 250px;
-        }
-
-        .ohf.dark img {
-          color-scheme: dark;
         }
 
         .versions {

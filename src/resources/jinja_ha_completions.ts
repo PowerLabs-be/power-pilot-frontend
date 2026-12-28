@@ -1364,17 +1364,17 @@ const HA_PLAIN_VARIABLES: Completion[] = [
   {
     label: "areas",
     type: "variable",
-    info: "A list of all area IDs in Home Assistant.",
+    info: "A list of all area IDs in Power Pilot.",
   },
   {
     label: "floors",
     type: "variable",
-    info: "A list of all floor IDs in Home Assistant.",
+    info: "A list of all floor IDs in Power Pilot.",
   },
   {
     label: "labels",
     type: "variable",
-    info: "A list of all label IDs in Home Assistant.",
+    info: "A list of all label IDs in Power Pilot.",
   },
   {
     label: "now",
@@ -1404,7 +1404,7 @@ const HA_PLAIN_VARIABLES: Completion[] = [
   {
     label: "version",
     type: "variable",
-    info: "The current Home Assistant version as a string.",
+    info: "The current Power Pilot version as a string.",
   },
   {
     label: "relative_time",

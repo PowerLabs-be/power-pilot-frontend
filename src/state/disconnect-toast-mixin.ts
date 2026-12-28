@@ -74,7 +74,7 @@ export default <T extends Constructor<HassBaseEl>>(superClass: T) =>
                 "Safe mode",
               text:
                 this.hass!.localize("ui.dialogs.safe_mode.text") ||
-                "Home Assistant is running in safe mode, custom integrations and community frontend modules are not available. Restart Home Assistant to exit safe mode.",
+                "Power Pilot is running in safe mode, custom integrations and community frontend modules are not available. Restart Power Pilot to exit safe mode.",
             });
           }
         );

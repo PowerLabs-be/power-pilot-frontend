@@ -28,6 +28,7 @@ import { subscribeSystemHealthInfo } from "../../../data/system_health";
 import { showAlertDialog } from "../../../dialogs/generic/show-dialog-box";
 import { haStyleDialog } from "../../../resources/styles";
 import type { HomeAssistant } from "../../../types";
+import { installationTypeName } from "../../../util/brand";
 import { documentationUrl } from "../../../util/documentation-url";
 import { showToast } from "../../../util/toast";
 
@@ -364,7 +365,10 @@ class DialogSystemInformation extends LitElement {
               );
             }
           } else {
-            value = infoValue;
+            value =
+              domain === "homeassistant" && key === "installation_type"
+                ? installationTypeName(String(infoValue))
+                : infoValue;
           }
 
           keys.push(html`

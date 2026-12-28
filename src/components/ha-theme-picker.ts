@@ -49,7 +49,7 @@ export class HaThemePicker extends LitElement {
       const items: PickerComboBoxItem[] = [];
 
       if (includeDefault) {
-        items.push({ id: DEFAULT_THEME, primary: "Home Assistant" });
+        items.push({ id: DEFAULT_THEME, primary: "Power Pilot" });
       }
 
       const themeNames = Object.keys(themes).sort((a, b) =>

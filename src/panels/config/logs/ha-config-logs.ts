@@ -76,7 +76,7 @@ const NO_LEVELS: SystemLogLevel[] = [];
 const logProviders: LogProvider[] = [
   {
     key: "core",
-    name: "Home Assistant Core",
+    name: "Power Pilot Core",
   },
   {
     key: "supervisor",

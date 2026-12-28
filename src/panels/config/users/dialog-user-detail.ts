@@ -355,7 +355,7 @@ class DialogUserDetail extends DirtyStateProviderMixin<UserDetailFormState>()(
     );
     if (!credential) {
       showAlertDialog(this, {
-        title: "No Home Assistant credentials found.",
+        title: "No Power Pilot credentials found.",
       });
       return;
     }
@@ -405,7 +405,7 @@ class DialogUserDetail extends DirtyStateProviderMixin<UserDetailFormState>()(
     );
     if (!credential) {
       showAlertDialog(this, {
-        title: "No Home Assistant credentials found.",
+        title: "No Power Pilot credentials found.",
       });
       return;
     }
