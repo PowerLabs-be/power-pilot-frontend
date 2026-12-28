@@ -56,8 +56,8 @@ own() {
 }
 
 update() { # <version>
-  local new="$1" theirs texts file commit
-  [[ -z "$(git status --porcelain)" ]] || fail "commit or remove your changes first"
+  local new="$1" theirs texts file commit result
+  [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "commit or remove your changes first"
   [[ -d node_modules ]] || fail "run 'pnpm install --frozen-lockfile' first"
   fetch "$current"
   fetch "$new"
@@ -97,9 +97,9 @@ update() { # <version>
     theirs="$(git commit-tree "$theirs^{tree}" -p "refs/tags/$current" -p "$theirs" \
       -m "Home Assistant frontend $new replaces $current")"
   fi
-  git -c merge.conflictStyle=zdiff3 merge --quiet --no-commit --no-ff \
-    -m "Update to Home Assistant frontend $new" "$theirs" >/dev/null || true
-  git rev-parse --quiet --verify MERGE_HEAD >/dev/null || fail "git could not merge $new"
+  result="$(git -c merge.conflictStyle=zdiff3 merge --no-commit --no-ff \
+    -m "Update to Home Assistant frontend $new" "$theirs" 2>&1)" || true
+  git rev-parse --quiet --verify MERGE_HEAD >/dev/null || fail "git says: $result"
   sed -i.bak "s/${current//./\\.}/$new/" NOTICE.md
   rm NOTICE.md.bak
   git add NOTICE.md brand/upstream.json
