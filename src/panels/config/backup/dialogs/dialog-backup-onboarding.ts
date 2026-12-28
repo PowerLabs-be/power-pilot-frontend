@@ -353,7 +353,7 @@ class DialogBackupOnboarding
           <div class="welcome">
             <img
               src="/static/images/voice-assistant/hi.png"
-              alt="Casita Home Assistant logo"
+              alt="Power Pilot logo"
             />
             <h1>
               ${this.hass.localize(

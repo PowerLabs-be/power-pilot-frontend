@@ -67,7 +67,7 @@ export class HaVoiceAssistantSetupStepUpdate extends LitElement {
     return html`<div class="content">
       <img
         src="/static/images/voice-assistant/update.png"
-        alt="Casita Home Assistant loading logo"
+        alt="Power Pilot loading logo"
       />
       <h1>
         ${

@@ -5,6 +5,7 @@ import gulp from "gulp";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "path";
+import { copyBrandAssets } from "../../brand/assets.mjs";
 import paths from "../paths.cjs";
 import { ensureMapAssets, mapAssetsDir } from "./map-assets.js";
 
@@ -138,6 +139,8 @@ gulp.task("copy-static-app", async () => {
   // Qr Scanner assets
   copyZXingWasm(staticDir);
   copyQrScannerWorker(staticDir);
+
+  copyBrandAssets("app", paths.app_output_root);
 });
 
 gulp.task("copy-static-demo", async () => {
@@ -193,6 +196,8 @@ gulp.task("copy-static-landing-page", async () => {
   copyFonts(paths.landingPage_output_static);
   copyTranslations(paths.landingPage_output_static);
   copyLocaleData(paths.landingPage_output_static);
+
+  copyBrandAssets("landingPage", paths.landingPage_output_root);
 });
 
 gulp.task("copy-static-e2e-test-app", async () => {

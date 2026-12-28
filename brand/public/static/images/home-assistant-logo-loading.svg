@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 50 700 700" role="presentation">
+  <style>
+    .bar { animation: pulse 1600ms ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    @media (prefers-color-scheme: dark) { .bar { fill: #a0a0a0; } }
+    @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+  </style>
+  <path fill="#1ea851" d="M175 87h448v365h-166v-136h32v-93H311v497H175z"/>
+  <path class="bar" d="M316 227h136v357h171v136H316z"/>
+</svg>
