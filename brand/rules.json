@@ -41,6 +41,7 @@
   "productNames": "Connect Z(?:BT|WA)|SkyConnect\\b|Green\\b|Yellow\\b|Blue\\b|Voice Preview Edition|Cast\\b|Companion\\b|iOS\\b|Android\\b",
   "hardwareManufacturerInCode": [],
   "nameInCode": [
+    "Home Assistant\\\\/\\[",
     "\\[\"Home Assistant OS\",\"Home Assistant Supervised\"\\]\\.includes",
     "\\.replace\\(\"Home Assistant\",",
     "\"Home Assistant (?:starting|stopping)",
