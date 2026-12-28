@@ -25,7 +25,6 @@ import QuickBarMixin from "../state/quick-bar-mixin";
 import type { HomeAssistant, Route } from "../types";
 import { storeState } from "../util/ha-pref-storage";
 import { renderLaunchScreenContent } from "../util/launch-screen";
-import { checkOnboardingSurveyToast } from "../util/onboarding-survey";
 import { reloadForUpdate } from "../util/recover-stale-build";
 import {
   registerServiceWorker,
@@ -67,8 +66,6 @@ export class HomeAssistantAppEl extends QuickBarMixin(HassElement) {
   private _httpPendingDialogOpen = false;
 
   private _initError = false;
-
-  private _onboardingSurveyChecked = false;
 
   private _panelUrl: string;
 
@@ -119,17 +116,6 @@ export class HomeAssistantAppEl extends QuickBarMixin(HassElement) {
     // come from connection-mixin, the launch-screen swap re-check from update().
     if (changedProps.has("hass") && this.hass?.user && !oldHass?.user) {
       this.checkHttpPendingConfig();
-    }
-    if (
-      changedProps.has("hass") &&
-      !this._onboardingSurveyChecked &&
-      this.hass?.user &&
-      this.hass.systemData
-    ) {
-      this._onboardingSurveyChecked = true;
-      if (!__DEMO__) {
-        checkOnboardingSurveyToast(this, this.hass);
-      }
     }
   }
 
