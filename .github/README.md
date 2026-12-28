@@ -18,7 +18,7 @@ You need Node, pnpm, and Python with the package `build`, on a Mac or Linux. On 
 
 ## Our own fixes
 
-A fix is one commit, and its message says why we need it. `brand/upstream.sh own` lists them all.
+A fix is one commit, and its message says why we need it. `brand/upstream.sh own` lists them all, and `git diff 20261125.7 -- src` shows every line that is not from Home Assistant.
 
 ### Make one
 
@@ -59,7 +59,7 @@ git fetch https://github.com/home-assistant/frontend <id>
 git cherry-pick -x <id>
 ```
 
-Do not forget `-x`. It writes the id in the message, and the next update uses that to remove our copy. Does the fix change `en.json`? Then add our Dutch to `brand/own-texts.json`.
+Do not forget `-x`, and leave the title as it is. The next update uses the id and the title to remove our copy. Does the fix change `en.json`? Then add our Dutch to `brand/own-texts.json`.
 
 ### Release it
 
@@ -87,7 +87,7 @@ Forgot step 1? The workflow stops in the first minute and says so. A published v
 2. Solve the conflicts it lists. Nearly always: take the new code of Home Assistant and put our small change back. `git diff 20261125.7 HEAD -- <file>` shows what our change was.
 3. Read the texts it lists. The build changes the name in all of them. Is a text about the phone app, the website or the community? Then add its key to `keep` in [brand/rules.json](../brand/rules.json).
 4. `git add` and `git commit`, unless there were no conflicts. Then `pnpm install --frozen-lockfile && brand/test.sh && brand/build.sh`. An error from the type check is a place that git merged, but where Home Assistant changed something that our code uses.
-5. Open a pull request, look at the interface, and merge it with **Create a merge commit**. Never with Squash or Rebase: git then forgets that we have this version, and the next update gives hundreds of conflicts.
+5. Open a pull request, look at the interface, and merge it with **Create a merge commit**. Never with Squash or Rebase: git then forgets that we have this version, and the next update refuses to start.
 6. Release it: steps 2 and 3 above. `build` is 1 again.
 
 You can try a beta, a week before the release, in the same way. It can not be published, but your solutions stay: start the real update from that branch.

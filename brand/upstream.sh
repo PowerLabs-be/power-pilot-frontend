@@ -4,7 +4,7 @@
 #   brand/upstream.sh own               list our own commits
 #   brand/upstream.sh update <version>  move to another release, on a new branch
 #
-# README.md in this folder explains when and why.
+# .github/README.md explains when and why.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -24,8 +24,10 @@ fetch() { # <version>
 }
 
 # Is this commit a copy of one that is in the version? Or did it remove the copy?
+# A release has copies too, of commits on the main line. They keep the title, which
+# ends with a number: Fix the filter (#57019).
 in_version() { # <commit> <version>
-  local text copy original
+  local text copy original title
   text="$(git log -1 --format=%B "$1")"
   copy="$(sed -nE 's/^This reverts commit ([0-9a-f]{40})\.$/\1/p' <<<"$text")"
   if [[ -n "$copy" ]]; then
@@ -33,8 +35,11 @@ in_version() { # <commit> <version>
     return
   fi
   original="$(sed -nE 's/^\(cherry picked from commit ([0-9a-f]{40})\)$/\1/p' <<<"$text" | tail -1)"
-  [[ -n "$original" ]] &&
-    git merge-base --is-ancestor "$original" "refs/tags/$2" 2>/dev/null
+  [[ -n "$original" ]] || return 1
+  git merge-base --is-ancestor "$original" "refs/tags/$2" 2>/dev/null && return
+  title="$(git log -1 --format=%s "$original" 2>/dev/null || git log -1 --format=%s "$1")"
+  [[ "$title" =~ \(#[0-9]+\)$ ]] &&
+    [[ -n "$(git log -1 --format=%h --fixed-strings --grep="$title" "refs/tags/$2")" ]]
 }
 
 # Our commits: not in the version, and not in one that it replaced (see update)
@@ -69,8 +74,8 @@ update() { # <version>
 
   # These read files that can have conflicts later
   texts="$(node brand/new-texts.mjs "$current" "$new")"
-  git switch --quiet --create "update-$new"
   node brand/fetch-translations.mjs --pin "$new"
+  git switch --quiet --create "update-$new"
 
   echo "== Texts to look at"
   echo "${texts:-None}"

@@ -90,30 +90,23 @@ const release = async (name, checksum, getUrl) => {
 
 if (process.argv[2] === "--pin") {
   const version = process.argv[3];
-  const { prerelease, assets } = JSON.parse(
-    await get(
-      `https://api.github.com/repos/home-assistant/frontend/releases/tags/${version}`
-    )
-  );
-  // Upstream makes no landing page for a beta. The pin is then empty, and the
-  // landing page English.
-  const landingPage = assets.find(
-    ({ name }) => name === landingPageName(version)
-  );
-  if (!landingPage && !prerelease) {
-    throw new Error(`Upstream is still building ${version}, try again later`);
-  }
-  if (!landingPage) {
+  const response = await fetch(landingPageUrl(version));
+  if (response.status === 404) {
     console.warn(
-      `${version} is a beta. Test with it, but do not publish: brand/build.sh stops because the landing page is only in English.`
+      `${version} has no landing page. Either it is a beta: test with it, but do not publish, brand/build.sh stops at the end. Or Home Assistant is still building it: then try again in an hour with\n` +
+        `  node brand/fetch-translations.mjs --pin ${version}`
     );
+  } else if (!response.ok) {
+    throw new Error(`${response.url}: HTTP ${response.status}`);
   }
   const pin = {
     version,
     build: 1,
     sha256: {
       app: (await appInfo(version)).digests.sha256,
-      landing_page: landingPage?.digest.replace("sha256:", "") ?? null,
+      landing_page: response.ok
+        ? sha256(Buffer.from(await response.arrayBuffer()))
+        : null,
     },
   };
   await writeFile(
