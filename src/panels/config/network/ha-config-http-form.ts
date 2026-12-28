@@ -39,7 +39,11 @@ import type { HomeAssistant } from "../../../types";
 const UNLIMITED_LOGIN_ATTEMPTS = -1;
 
 const SCHEMA = memoizeOne(
-  (localize: LocalizeFunc, unlimitedLoginAttempts: boolean) =>
+  (
+    localize: LocalizeFunc,
+    unlimitedLoginAttempts: boolean,
+    _hasPeerCertificate: boolean
+  ) =>
     [
       {
         name: "server_port",
@@ -239,7 +243,8 @@ class HaConfigHttpForm extends LitElement {
     const formData = this._config ? this._formData(this._config) : undefined;
     const schema = SCHEMA(
       this.hass.localize,
-      !!formData?.login_attempts_unlimited
+      !!formData?.login_attempts_unlimited,
+      !!this._config?.ssl_peer_certificate
     );
 
     const portChanged =

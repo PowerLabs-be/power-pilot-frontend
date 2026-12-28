@@ -158,8 +158,16 @@ export const subscribeCloudEvents = (
     type: "cloud/subscribe_events",
   });
 
-export const fetchCloudStatus = (callWS: HomeAssistant["callWS"]) =>
-  callWS<CloudStatus>({ type: "cloud/status" });
+// Power Pilot has no cloud service. Core would answer with an error, and not all
+// callers look first whether the service is there.
+export const fetchCloudStatus = async (
+  _callWS: HomeAssistant["callWS"]
+): Promise<CloudStatus> => ({
+  logged_in: false,
+  cloud: "disconnected",
+  http_use_ssl: false,
+  auto_login: null,
+});
 
 export const createCloudhook = (hass: HomeAssistant, webhookId: string) =>
   hass.callWS<CloudWebhook>({

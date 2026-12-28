@@ -1,4 +1,10 @@
-import { mdiDotsVertical, mdiMagnify, mdiPower, mdiRefresh } from "@mdi/js";
+import {
+  mdiDotsVertical,
+  mdiLinkVariant,
+  mdiMagnify,
+  mdiPower,
+  mdiRefresh,
+} from "@mdi/js";
 import type { UnsubscribeFunc } from "home-assistant-js-websocket";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
@@ -35,6 +41,7 @@ import { ChildPanelReady } from "../../../layouts/panel-ready";
 import { SubscribeMixin } from "../../../mixins/subscribe-mixin";
 import { haStyle } from "../../../resources/styles";
 import type { HomeAssistant } from "../../../types";
+import { documentationUrl } from "../../../util/documentation-url";
 import { isMobileClient } from "../../../util/is_mobile";
 import "../ha-config-section";
 import { configSections } from "../config-sections";
@@ -48,7 +55,46 @@ type DashboardSummary<Key extends string, Item> = Record<Key, Item[]> & {
 
 const randomTip = (openFn: any, hass: HomeAssistant, narrow: boolean) => {
   const weighted: string[] = [];
-  let tips: { content: string; weight: number; narrow: boolean }[] = [];
+  let tips = [
+    {
+      content: hass.localize("ui.panel.config.tips.join", {
+        forums: html`<a
+          href="https://community.home-assistant.io"
+          target="_blank"
+          rel="noreferrer"
+          >${hass.localize("ui.panel.config.tips.join_forums")}</a
+        >`,
+        social_media: html`<a
+          href=${documentationUrl(hass, `/socials`)}
+          target="_blank"
+          rel="noreferrer"
+          >${hass.localize("ui.panel.config.tips.social_media")}</a
+        >`,
+        discord: html`<a
+          href=${documentationUrl(hass, `/join-chat`)}
+          target="_blank"
+          rel="noreferrer"
+          >${hass.localize("ui.panel.config.tips.join_chat")}</a
+        >`,
+        blog: html`<a
+          href=${documentationUrl(hass, `/blog`)}
+          target="_blank"
+          rel="noreferrer"
+          >${hass.localize("ui.panel.config.tips.join_blog")}</a
+        >`,
+        newsletter: html`<span class="keep-together"
+          ><a
+            href="https://newsletter.openhomefoundation.org/"
+            target="_blank"
+            rel="noreferrer"
+            >${hass.localize("ui.panel.config.tips.join_newsletter")}</a
+          >
+        </span>`,
+      }),
+      weight: 0, // Power Pilot does not invite people to that community
+      narrow: true,
+    },
+  ];
 
   if (hass?.enableShortcuts && !isMobileClient) {
     const localizeParam = {
@@ -122,13 +168,32 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
   }
 
   private _pages = memoizeOne(
-    (hasExternalSettings, isAppsInfoDismissed, isHassioLoaded) => {
+    (
+      cloudStatus,
+      isCloudLoaded,
+      hasExternalSettings,
+      isAppsInfoDismissed,
+      isHassioLoaded
+    ) => {
       const filterApps = (pages: PageNavigation[]) =>
         isAppsInfoDismissed && !isHassioLoaded
           ? pages.filter((page) => page.path !== "/config/apps")
           : pages;
       return [
-        filterApps(configSections.dashboard),
+        isCloudLoaded
+          ? filterApps([
+              {
+                component: "cloud",
+                path: "/config/cloud",
+                name: "Cloud",
+                info: cloudStatus,
+                iconPath: mdiLinkVariant,
+                iconColor: "#3B808E",
+                translationKey: "cloud",
+              },
+              ...configSections.dashboard,
+            ])
+          : filterApps(configSections.dashboard),
         hasExternalSettings ? configSections.dashboard_external_settings : [],
         configSections.dashboard_2,
         configSections.dashboard_3,
@@ -279,6 +344,8 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
               : ""
           }
           ${this._pages(
+            this.cloudStatus,
+            isComponentLoaded(this.hass.config, "cloud"),
             this.hass.auth.external?.config.hasSettingsScreen,
             this.hass.userData?.apps_info_dismissed,
             isComponentLoaded(this.hass.config, "hassio")

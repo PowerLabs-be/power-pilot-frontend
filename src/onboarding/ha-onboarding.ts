@@ -42,9 +42,9 @@ import { HassElement } from "../state/hass-element";
 import type { HomeAssistant, ValueChangedEvent } from "../types";
 import { storeState } from "../util/ha-pref-storage";
 import { registerServiceWorker } from "../util/register-service-worker";
-import "./onboarding-analytics";
 import "./onboarding-create-user";
 import "./onboarding-loading";
+import "./onboarding-skip-analytics";
 import "./onboarding-welcome";
 import "./onboarding-welcome-links";
 
@@ -182,7 +182,9 @@ class HaOnboarding extends litLocalizeLiteMixin(HassElement) {
     }
     if (step.step === "analytics") {
       return html`
-        <onboarding-analytics .hass=${this.hass}></onboarding-analytics>
+        <onboarding-skip-analytics
+          .hass=${this.hass}
+        ></onboarding-skip-analytics>
       `;
     }
     if (step.step === "integration") {

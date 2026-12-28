@@ -3,7 +3,7 @@ import { css, html, LitElement } from "lit";
 import { customElement, property } from "lit/decorators";
 import "../../../layouts/hass-subpage";
 import type { HomeAssistant, Route } from "../../../types";
-import "./ha-config-analytics";
+import "./ha-config-zwave-data-collection";
 
 @customElement("ha-config-section-analytics")
 class HaConfigSectionAnalytics extends LitElement {
@@ -22,7 +22,9 @@ class HaConfigSectionAnalytics extends LitElement {
         .header=${this.hass.localize("ui.panel.config.analytics.caption")}
       >
         <div class="content">
-          <ha-config-analytics .hass=${this.hass}></ha-config-analytics>
+          <ha-config-zwave-data-collection
+            .hass=${this.hass}
+          ></ha-config-zwave-data-collection>
         </div>
       </hass-subpage>
     `;
@@ -34,7 +36,7 @@ class HaConfigSectionAnalytics extends LitElement {
       max-width: var(--ha-content-width-narrow);
       margin: 0 auto;
     }
-    ha-config-analytics {
+    ha-config-zwave-data-collection {
       display: block;
       margin-bottom: 24px;
     }

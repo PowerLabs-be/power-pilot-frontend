@@ -2,7 +2,6 @@ import { mdiCog, mdiMicrophone, mdiPlay } from "@mdi/js";
 import type { PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
-import { isComponentLoaded } from "../../common/config/is_component_loaded";
 import { fireEvent } from "../../common/dom/fire_event";
 import { stopPropagation } from "../../common/dom/stop_propagation";
 import {
@@ -336,13 +335,11 @@ export class HaVoiceAssistantSetupStepSuccess extends LitElement {
       return;
     }
 
-    const cloudStatus = isComponentLoaded(this.hass.config, "cloud")
-      ? await fetchCloudStatus(this.hass.callWS)
-      : undefined;
+    const cloudStatus = await fetchCloudStatus(this.hass.callWS);
 
     showVoiceAssistantPipelineDetailDialog(this, {
       cloudActiveSubscription:
-        cloudStatus?.logged_in && cloudStatus.active_subscription,
+        cloudStatus.logged_in && cloudStatus.active_subscription,
       pipeline,
       updatePipeline: async (values) => {
         await updateAssistPipeline(this.hass!, pipeline!.id, values);

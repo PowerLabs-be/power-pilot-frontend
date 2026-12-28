@@ -267,25 +267,27 @@ export class HaVoiceAssistantSetupDialog extends LitElement {
                                 .assistEntityId=${assistSatelliteEntityId}
                                 @language-changed=${this._languageChanged}
                               ></ha-voice-assistant-setup-step-pipeline>`
-                            : this._step === STEP.LOCAL
-                              ? html`<ha-voice-assistant-setup-step-local
-                                  .hass=${this.hass}
-                                  .language=${this._language}
-                                  .localOption=${this._localOption}
-                                  .assistConfiguration=${
-                                    this._assistConfiguration
-                                  }
-                                ></ha-voice-assistant-setup-step-local>`
-                              : this._step === STEP.SUCCESS
-                                ? html`<ha-voice-assistant-setup-step-success
+                            : this._step === STEP.CLOUD
+                              ? nothing
+                              : this._step === STEP.LOCAL
+                                ? html`<ha-voice-assistant-setup-step-local
                                     .hass=${this.hass}
+                                    .language=${this._language}
+                                    .localOption=${this._localOption}
                                     .assistConfiguration=${
                                       this._assistConfiguration
                                     }
-                                    .assistEntityId=${assistSatelliteEntityId}
-                                    .deviceId=${this._params.deviceId}
-                                  ></ha-voice-assistant-setup-step-success>`
-                                : nothing
+                                  ></ha-voice-assistant-setup-step-local>`
+                                : this._step === STEP.SUCCESS
+                                  ? html`<ha-voice-assistant-setup-step-success
+                                      .hass=${this.hass}
+                                      .assistConfiguration=${
+                                        this._assistConfiguration
+                                      }
+                                      .assistEntityId=${assistSatelliteEntityId}
+                                      .deviceId=${this._params.deviceId}
+                                    ></ha-voice-assistant-setup-step-success>`
+                                  : nothing
           }
         </div>
       </ha-dialog>
