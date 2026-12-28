@@ -2,14 +2,16 @@
  * @vitest-environment node
  */
 
-import { describe, expect, it } from "vitest";
+import { IntlMessageFormat } from "intl-messageformat";
+import { afterEach, describe, expect, it } from "vitest";
+import { recoverTranslations } from "../../brand/recover-translations.mjs";
 import {
   brandText,
   brandTranslations,
   cloudKeys,
   KEEP,
   KEEP_FIRST,
-  OVERRIDE,
+  OWN_TEXTS,
 } from "../../brand/translations.mjs";
 import english from "../../src/translations/en.json";
 
@@ -102,16 +104,59 @@ describe("brandTranslations", () => {
       brandTranslations({ other: "Home Assistant Cloud" }, "ar", cloud)
     ).toEqual({ other: "" });
   });
+});
 
-  it("uses our own text in every language", () => {
-    const [[key, texts]] = Object.entries(OVERRIDE);
-    const path = key.split(".");
-    const tree = path.reduceRight((value, part) => ({ [part]: value }), "x");
-    const result = (language) =>
-      flatten(brandTranslations(tree, language))[0][1];
-    expect(result("nl")).toBe(texts.nl);
-    expect(result("de-CH")).toBe(texts.de);
-    expect(result("sv")).toBe(texts.en);
+describe("our own texts", () => {
+  const tree = { title: "Upstream" };
+
+  afterEach(() => {
+    delete OWN_TEXTS.title;
+  });
+
+  it("uses our English where we have no translation", () => {
+    OWN_TEXTS.title = { en: "Ours", nl: "Van ons" };
+    const title = (language) => brandTranslations(tree, language).title;
+    expect(title("en")).toBe("Ours");
+    expect(title("nl")).toBe("Van ons");
+    expect(title("nl-BE")).toBe("Van ons");
+    expect(title("sv")).toBe("Ours");
+  });
+
+  it("can replace one translation only", () => {
+    OWN_TEXTS.title = { nl: "Beter" };
+    expect(brandTranslations(tree, "nl").title).toBe("Beter");
+    expect(brandTranslations(tree, "sv").title).toBe("Upstream");
+  });
+});
+
+describe("recoverTranslations", () => {
+  const release = {
+    en: { "a.old": "Old", "a.copy": "Old", same: "Same" },
+    nl: { "a.old": "Oud", "a.copy": "Oud", same: "Zelfde" },
+    pt: { "a.old": "Velho", "a.copy": "Velho", same: "Igual" },
+    "pt-BR": { "a.old": "Antigo", "a.copy": "Old", same: "Igual" },
+  };
+  const source = {
+    a: { old: "New", copy: "[%key:a::old%]", added: "Added" },
+    same: "Same",
+  };
+
+  it("never keeps the translation of an English text that we changed", () => {
+    const ours = { "a.old": {}, "a.copy": {}, "a.added": { nl: "Nieuw" } };
+    expect(recoverTranslations(source, release, ours)).toEqual({
+      translations: {
+        nl: { same: "Zelfde" },
+        pt: { same: "Igual" },
+        "pt-BR": {},
+      },
+      own: ["a.old", "a.copy", "a.added"],
+    });
+  });
+
+  it("stops at a text that is not in the release and not ours", () => {
+    expect(() =>
+      recoverTranslations(source, release, { "a.old": {}, "a.copy": {} })
+    ).toThrow(/a\.added/);
   });
 });
 
@@ -120,14 +165,40 @@ describe("rules for the current English source", () => {
   const branded = flatten(brandTranslations(english, "en"));
 
   it("only names texts that exist", () => {
-    const keys = [...KEEP, ...KEEP_FIRST, ...Object.keys(OVERRIDE)];
+    const keys = [...KEEP, ...KEEP_FIRST, ...Object.keys(OWN_TEXTS)];
     expect(keys.filter((key) => !source.has(key))).toEqual([]);
+  });
+
+  it("has no empty own text and no wrong placeholder in one", () => {
+    const placeholders = (text, language) => {
+      const names = new Set();
+      const collect = (parts) => {
+        for (const { type, value, options, children } of parts) {
+          if (type !== 0 && value) {
+            names.add(value);
+          }
+          collect(children ?? []);
+          Object.values(options ?? {}).forEach((o) => collect(o.value));
+        }
+      };
+      collect(new IntlMessageFormat(text, language).getAst());
+      return [...names].sort();
+    };
+    for (const [key, texts] of Object.entries(OWN_TEXTS)) {
+      const expected = placeholders(texts.en ?? source.get(key), "en");
+      for (const [language, text] of Object.entries(texts)) {
+        expect(text, `${key} ${language}`).toBeTruthy();
+        expect(placeholders(text, language), `${key} ${language}`).toEqual(
+          expected
+        );
+      }
+    }
   });
 
   it("does not change placeholders", () => {
     const placeholders = (text) => text.match(/\{\w+/g) ?? [];
     for (const [key, text] of branded) {
-      if (text && !(key in OVERRIDE)) {
+      if (text && !(key in OWN_TEXTS)) {
         expect(placeholders(text)).toEqual(placeholders(source.get(key)));
       }
     }

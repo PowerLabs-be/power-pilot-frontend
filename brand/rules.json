@@ -39,14 +39,6 @@
     ]
   },
   "productNames": "Connect Z(?:BT|WA)|SkyConnect\\b|Green\\b|Yellow\\b|Blue\\b|Voice Preview Edition|Cast\\b|Companion\\b|iOS\\b|Android\\b",
-  "override": {
-    "ui.panel.config.info.proud_part_of": {
-      "en": "Based on Home Assistant. Power Pilot is a product of Power Labs. It is not affiliated with or endorsed by the Home Assistant project or the Open Home Foundation.",
-      "nl": "Gebaseerd op Home Assistant. Power Pilot is een product van Power Labs. Het is niet verbonden aan en niet goedgekeurd door het Home Assistant-project of de Open Home Foundation.",
-      "fr": "Basé sur Home Assistant. Power Pilot est un produit de Power Labs. Il n'est ni affilié au projet Home Assistant ou à l'Open Home Foundation, ni approuvé par eux.",
-      "de": "Basiert auf Home Assistant. Power Pilot ist ein Produkt von Power Labs. Es ist weder mit dem Home-Assistant-Projekt oder der Open Home Foundation verbunden noch von ihnen empfohlen."
-    }
-  },
   "hardwareManufacturerInCode": [],
   "nameInCode": [
     "\\[\"Home Assistant OS\",\"Home Assistant Supervised\"\\]\\.includes",

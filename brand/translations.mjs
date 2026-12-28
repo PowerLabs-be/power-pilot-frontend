@@ -13,7 +13,7 @@ const keyList = (groups) => new Set(Object.values(groups).flat());
 
 export const KEEP = keyList(RULES.keep);
 export const KEEP_FIRST = keyList(RULES.keepFirst);
-export const OVERRIDE = RULES.override;
+export const OWN_TEXTS = readJson("own-texts.json");
 
 const CLOUD =
   /Nabu[ \u00a0-]?Casa|Home[ \u00a0-]Assistant[ \u00a0-](?:Link|Cloud)/i;
@@ -50,11 +50,17 @@ export const brandText = (text, keepFirst = false) => {
     .replace(NAME_ONE_WORD, "Power Pilot");
 };
 
+/** Our own text for a language, or nothing when the upstream text is fine. */
+const ownText = (path, language) => {
+  const texts = OWN_TEXTS[path];
+  return texts?.[language] ?? texts?.[language.split("-")[0]] ?? texts?.en;
+};
+
 const isTree = (value) => typeof value === "object" && value !== null;
 
 const KEY_REFERENCE = /\[%key:([^%]+)%\]/;
 
-const resolveReference = (text, root) =>
+export const resolveReference = (text, root) =>
   text.replace(KEY_REFERENCE, (_match, key) =>
     key.split("::").reduce((tree, part) => tree[part], root)
   );
@@ -92,12 +98,9 @@ export const brandTranslations = (
       if (isTree(value)) {
         return [key, brandTranslations(value, language, cloud, `${path}.`)];
       }
-      if (path in OVERRIDE) {
-        const texts = OVERRIDE[path];
-        return [
-          key,
-          texts[language] ?? texts[language.split("-")[0]] ?? texts.en,
-        ];
+      const own = ownText(path, language);
+      if (own !== undefined) {
+        return [key, own];
       }
       if (typeof value !== "string" || KEEP.has(path)) {
         return [key, value];

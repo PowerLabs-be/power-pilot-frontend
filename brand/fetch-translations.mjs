@@ -1,6 +1,13 @@
 // Rebuilds translations/frontend/*.json, which upstream keeps in Lokalise, from
 // upstream's own published release. No token needed, and because both files are
 // pinned by SHA-256 in brand/upstream.json the texts match the tag exactly.
+//
+//   node brand/fetch-translations.mjs                   rebuild the translations
+//   node brand/fetch-translations.mjs --pin 20261223.0  pin another version
+//
+// A text that we changed or added in src/translations/en.json has no upstream
+// translation, or worse, one that belongs to the old English. It gets ours from
+// brand/own-texts.json, or else our English.
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -8,7 +15,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { list } from "tar";
-import { mergeTranslations } from "../build-scripts/gulp/merge-translations.js";
+import { recoverTranslations } from "./recover-translations.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const downloadDir = join(root, "translations/upstream");
@@ -16,15 +23,6 @@ const outDir = join(root, "translations/frontend");
 
 const readJson = async (path) =>
   JSON.parse(await readFile(join(root, path), "utf-8"));
-
-const pin = await readJson("brand/upstream.json");
-
-const pyproject = await readFile(join(root, "pyproject.toml"), "utf-8");
-if (!pyproject.includes(`"${pin.version}"`)) {
-  throw new Error(
-    `brand/upstream.json is for ${pin.version}, pyproject.toml is not. Update the version and both SHA-256 values.`
-  );
-}
 
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
@@ -51,6 +49,20 @@ const get = async (url, attempts = 4) => {
   }
 };
 
+const appName = (version) => `home_assistant_frontend-${version}.tar.gz`;
+const landingPageName = (version) =>
+  `home_assistant_frontend_landingpage-${version}.tar.gz`;
+
+// What PyPI knows about the release file with the app.
+const appInfo = async (version) => {
+  const { urls } = JSON.parse(
+    await get(`https://pypi.org/pypi/home-assistant-frontend/${version}/json`)
+  );
+  return urls.find(({ filename }) => filename === appName(version));
+};
+const landingPageUrl = (version) =>
+  `https://github.com/home-assistant/frontend/releases/download/${version}/${landingPageName(version)}`;
+
 // Returns the path of a release file, downloaded once and always checked.
 const release = async (name, checksum, getUrl) => {
   const path = join(downloadDir, name);
@@ -66,6 +78,45 @@ const release = async (name, checksum, getUrl) => {
   }
   return path;
 };
+
+if (process.argv[2] === "--pin") {
+  const version = process.argv[3];
+  const { prerelease, assets } = JSON.parse(
+    await get(
+      `https://api.github.com/repos/home-assistant/frontend/releases/tags/${version}`
+    )
+  );
+  // Upstream makes no landing page for a beta. The pin is then empty, and the
+  // landing page English.
+  const landingPage = assets.find(
+    ({ name }) => name === landingPageName(version)
+  );
+  if (!landingPage && !prerelease) {
+    throw new Error(`Upstream is still building ${version}, try again later`);
+  }
+  const pin = {
+    version,
+    build: 1,
+    sha256: {
+      app: (await appInfo(version)).digests.sha256,
+      landing_page: landingPage?.digest.replace("sha256:", "") ?? null,
+    },
+  };
+  await writeFile(
+    join(root, "brand/upstream.json"),
+    `${JSON.stringify(pin, null, 2)}\n`
+  );
+  process.exit();
+}
+
+const pin = await readJson("brand/upstream.json");
+
+const pyproject = await readFile(join(root, "pyproject.toml"), "utf-8");
+if (!pyproject.includes(`"${pin.version}"`)) {
+  throw new Error(
+    `brand/upstream.json is for ${pin.version}, pyproject.toml is not. Update with brand/upstream.sh, not by hand.`
+  );
+}
 
 const BUILT_FILE =
   /static\/translations\/(?:.+\/)?([A-Za-z0-9-]+)-[0-9a-f]{32}\.json$/;
@@ -91,121 +142,38 @@ const readBuilt = async (file, languages, prefix = "") => {
   });
 };
 
-const isTree = (value) => typeof value === "object" && value !== null;
-
-const leaves = function* (tree, path = []) {
-  for (const [key, value] of Object.entries(tree)) {
-    if (isTree(value)) {
-      yield* leaves(value, [...path, key]);
-    } else {
-      yield [[...path, key], value];
-    }
-  }
-};
-
-const flatten = (tree) =>
-  Object.fromEntries([...leaves(tree)].map(([path, v]) => [path.join("."), v]));
-
 await mkdir(downloadDir, { recursive: true });
 
 const languages = {};
-const appName = `home_assistant_frontend-${pin.version}.tar.gz`;
-await readBuilt(
-  await release(appName, pin.sha256.app, async () => {
-    const info = JSON.parse(
-      await get(
-        `https://pypi.org/pypi/home-assistant-frontend/${pin.version}/json`
-      )
-    );
-    return info.urls.find(({ filename }) => filename === appName).url;
-  }),
-  languages
-);
-const landingPageName = `home_assistant_frontend_landingpage-${pin.version}.tar.gz`;
 await readBuilt(
   await release(
-    landingPageName,
-    pin.sha256.landing_page,
-    () =>
-      `https://github.com/home-assistant/frontend/releases/download/${pin.version}/${landingPageName}`
+    appName(pin.version),
+    pin.sha256.app,
+    async () => (await appInfo(pin.version)).url
   ),
-  languages,
-  "landing-page."
+  languages
 );
-
-// The release must belong to the English source in this checkout.
-const { en: english, ...others } = languages;
-const paths = new Map(
-  [...leaves(await readJson("src/translations/en.json"))].map(([path]) => [
-    path.join("."),
-    path,
-  ])
-);
-const unknown = [...paths.keys()].filter((key) => !(key in english));
-if (unknown.length || Object.keys(english).length !== paths.size) {
-  throw new Error(
-    `The release does not match src/translations/en.json, for example ${unknown.slice(0, 3)}`
+if (pin.sha256.landing_page) {
+  await readBuilt(
+    await release(landingPageName(pin.version), pin.sha256.landing_page, () =>
+      landingPageUrl(pin.version)
+    ),
+    languages,
+    "landing-page."
   );
 }
 
-const setPath = (tree, path, value) => {
-  const last = path.at(-1);
-  let node = tree;
-  for (const part of path.slice(0, -1)) {
-    node = node[part] ??= {};
-  }
-  node[last] = value;
-};
-
-const englishTree = {};
-for (const [key, path] of paths) {
-  setPath(englishTree, path, english[key]);
+const source = await readJson("src/translations/en.json");
+if (!pin.sha256.landing_page) {
+  delete source["landing-page"];
 }
+const { translations, own } = recoverTranslations(source, languages);
 
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 
-// Parents first: the build merges pt.json before pt-BR.json, so a text only
-// belongs in pt-BR.json when it differs from English *merged with* pt.json.
-const written = {};
-const parentTrees = (language) => {
-  const tags = language.split("-");
-  return tags
-    .slice(1)
-    .map((_tag, i) => written[tags.slice(0, i + 1).join("-")])
-    .filter(Boolean);
-};
-const merged = (trees) =>
-  flatten(mergeTranslations(structuredClone(englishTree), trees, true));
-
-let differences = 0;
-for (const language of Object.keys(others).sort(
-  (a, b) => a.split("-").length - b.split("-").length || (a < b ? -1 : 1)
-)) {
-  const built = others[language];
-  const parents = parentTrees(language);
-  const inherited = merged(parents);
-  const tree = {};
-  for (const [key, path] of paths) {
-    if (built[key] && built[key] !== inherited[key]) {
-      setPath(tree, path, built[key]);
-    }
-  }
-  written[language] = tree;
-
-  const rebuilt = merged([...parents, tree]);
-  const wrong = [...paths.keys()].filter((key) => rebuilt[key] !== built[key]);
-  if (wrong.length) {
-    differences += wrong.length;
-    console.error(`${language}: ${wrong.length} texts differ, ${wrong[0]}`);
-  }
-}
-if (differences) {
-  throw new Error("The recovered translations do not match the release");
-}
-
 await Promise.all(
-  Object.entries(written).map(([language, tree]) =>
+  Object.entries(translations).map(([language, tree]) =>
     writeFile(
       join(outDir, `${language}.json`),
       `${JSON.stringify(tree, null, 2)}\n`
@@ -213,5 +181,5 @@ await Promise.all(
   )
 );
 console.log(
-  `Recovered ${Object.keys(written).length} languages into ${basename(root)}/translations/frontend, identical to the release`
+  `Recovered ${Object.keys(translations).length} languages into ${basename(root)}/translations/frontend, identical to the release except ${own.length} own texts`
 );

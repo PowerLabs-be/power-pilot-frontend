@@ -4,7 +4,8 @@
         dist/home_assistant_frontend_landingpage-*.tar.gz
 
 It reads the finished files, not the build folder, and needs only the standard
-library. The rules come from brand/rules.json, the same file the build uses.
+library. The rules come from brand/rules.json and brand/own-texts.json, the same
+files the build uses.
 """
 
 import json
@@ -18,7 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 RULES = json.loads((HERE / "rules.json").read_text("utf-8"))
 KEEP = {key for keys in RULES["keep"].values() for key in keys}
 KEEP_FIRST = {key for keys in RULES["keepFirst"].values() for key in keys}
-OVERRIDE = RULES["override"]
+OWN_TEXTS = json.loads((HERE / "own-texts.json").read_text("utf-8"))
 
 CLOUD_IN_TEXT = re.compile(
     r"Nabu[ \u00a0-]?Casa|Home[ \u00a0-]Assistant[ \u00a0-](?:Link|Cloud)", re.I
@@ -170,10 +171,9 @@ class Check:
 
 def text_problem(key, text, language):
     """Return what is wrong with one text, or None."""
-    if key in OVERRIDE:
-        texts = OVERRIDE[key]
-        base = language.split("-", maxsplit=1)[0]
-        expected = texts.get(language) or texts.get(base) or texts["en"]
+    own = OWN_TEXTS.get(key, {})
+    base = language.split("-", maxsplit=1)[0]
+    if expected := own.get(language) or own.get(base) or own.get("en"):
         return None if text == expected else "not our own text"
     if key in KEEP:
         return None
