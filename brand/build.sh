@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
-# Builds the Power Pilot wheel and landing page into dist/, and checks them.
-#
-#   brand/build.sh                  build number from brand/upstream.json
-#   brand/build.sh 20261125.7+pp2   full version, must fit pyproject.toml
+# Builds the Power Pilot wheel and landing page into dist/, and checks them. The
+# version comes from brand/upstream.json, for example 20261125.7+pp1.
 #
 # Needs: pnpm install --frozen-lockfile, and python3 with the package "build".
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-upstream="$(sed -nE 's/^version *= *"([0-9]{8}\.[0-9]+)"$/\1/p' pyproject.toml)"
-build="$(node -p 'require("./brand/upstream.json").build')"
-version="${1:-${upstream}+pp${build}}"
-if [[ -z "$upstream" || ! "$version" =~ ^"$upstream"\+pp[0-9]+$ ]]; then
-  echo "Version must be ${upstream:-<version in pyproject.toml>}+ppN, not ${version}" >&2
-  exit 1
-fi
+upstream="$(node -p 'require("./brand/upstream.json").version')"
+version="${upstream}+pp$(node -p 'require("./brand/upstream.json").build')"
 
+# Also checks that pyproject.toml has the same upstream version
 node brand/fetch-translations.mjs
 
 # The translations are in place, do not look for upstream's nightly ones.
