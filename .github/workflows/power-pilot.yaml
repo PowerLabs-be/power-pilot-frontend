@@ -1,0 +1,135 @@
+# Our only workflow. The other files in this folder belong to upstream: leave
+# them as they are and switch them off in the settings of the repository.
+#
+# A push or pull request builds and tests. Only a tag such as 20261125.7+pp1, or
+# a manual run on the default branch, also publishes a GitHub release.
+name: Power Pilot
+
+on:
+  push:
+    branches:
+      - power-pilot
+    tags:
+      - '*\+pp[0-9]*'
+  pull_request:
+    branches:
+      - power-pilot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: power-pilot-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_OPTIONS: --max_old_space_size=6144
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out files from GitHub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node and install
+        uses: ./.github/actions/setup
+      - name: Build resources
+        env:
+          SKIP_FETCH_NIGHTLY_TRANSLATIONS: "1"
+        run: |
+          node brand/fetch-translations.mjs
+          ./node_modules/.bin/gulp gen-icons-json build-translations build-locale-data gather-gallery-pages
+      - name: Run eslint
+        run: pnpm run lint:eslint --quiet
+      - name: Run tsc
+        run: pnpm run lint:types
+      - name: Run lit-analyzer
+        run: pnpm run lint:lit --quiet
+      - name: Run prettier
+        run: pnpm run lint:prettier
+      - name: Run tests
+        run: pnpm run test
+
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - name: Check out files from GitHub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # No shared cache here: what we publish comes from the lockfile only.
+      - name: Setup Node and install
+        uses: ./.github/actions/setup
+        with:
+          cache: "false"
+      - name: Build and check
+        id: build
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          python3 -m pip install build==1.6.1
+          brand/build.sh ${TAG:+"$TAG"}
+          wheel="$(basename dist/*.whl)"
+          version="${wheel#home_assistant_frontend-}"
+          echo "version=${version%-py3-none-any.whl}" >>"$GITHUB_OUTPUT"
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: power-pilot-frontend
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish release
+    if: >-
+      github.ref_type == 'tag' ||
+      (github.event_name == 'workflow_dispatch' &&
+      github.ref_name == github.event.repository.default_branch)
+    needs:
+      - test
+      - build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # Create the release
+      id-token: write # Sign the proof of origin
+      attestations: write # Store the proof of origin
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: power-pilot-frontend
+          path: dist
+      - name: Record where the files were built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      # Fails when the release exists. Then raise "build" in brand/upstream.json.
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "$VERSION" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes "Power Pilot frontend, based on Home Assistant frontend ${VERSION%+pp*}."
