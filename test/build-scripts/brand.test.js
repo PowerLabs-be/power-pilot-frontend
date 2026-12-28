@@ -2,6 +2,7 @@
  * @vitest-environment node
  */
 
+import { execFileSync } from "node:child_process";
 import { IntlMessageFormat } from "intl-messageformat";
 import { afterEach, describe, expect, it } from "vitest";
 import { recoverTranslations } from "../../brand/recover-translations.mjs";
@@ -35,6 +36,8 @@ describe("brandText", () => {
     ["instancji Home Assistanta", "instancji Power Pilota"],
     ["w Home Assistancie", "w Power Pilocie"],
     ["Home assistantin asetukset", "Power Pilotin asetukset"],
+    ["les journaux d'Home Assistant", "les journaux de Power Pilot"],
+    ["D’Home\u00a0Assistant", "De Power\u00a0Pilot"],
   ])("replaces the name in %s", (text, expected) => {
     expect(brandText(text)).toBe(expected);
   });
@@ -46,6 +49,7 @@ describe("brandText", () => {
     "Home Assistant Yellow",
     "Home Assistant Connect ZBT-2",
     "Home Assistant Companion-app",
+    "vun d'Home Assistant Companion App",
   ])("leaves %s alone", (text) => {
     expect(brandText(text)).toBe(text);
   });
@@ -103,6 +107,41 @@ describe("brandTranslations", () => {
     expect(
       brandTranslations({ other: "Home Assistant Cloud" }, "ar", cloud)
     ).toEqual({ other: "" });
+  });
+});
+
+describe("check_build.py", () => {
+  // Texts as the build makes them, in the language that says it like that
+  const problem = (language, text) =>
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        "import sys; from check_build import text_problem;" +
+          "print(text_problem('some.key', *sys.argv[1:]))",
+        text,
+        language,
+      ],
+      { cwd: new URL("../../brand", import.meta.url), encoding: "utf-8" }
+    ).trim();
+
+  it.each([
+    ["fr", "lorsqu'Home Assistant démarre"],
+    ["ca", "l’Home Assistant"],
+    ["it", "all'Home Assistant"],
+    ["it", "la versione d'Home Assistant"],
+  ])("stops at a wrong word before the name in %s: %s", (language, text) => {
+    expect(problem(language, brandText(text))).toMatch(/^wrong word/);
+  });
+
+  it.each([
+    ["fr", "la version d'Home Assistant"],
+    ["ca", "la versió d'Home Assistant"],
+    ["it", "la versione di Home Assistant"],
+    ["tr", "Home Assistant'ı yeniden başlat"],
+    ["en", "Open 'Home Assistant'"],
+  ])("accepts %s: %s", (language, text) => {
+    expect(problem(language, brandText(text))).toBe("None");
   });
 });
 

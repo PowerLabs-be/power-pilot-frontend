@@ -36,6 +36,10 @@ NAME_IN_TEXT = re.compile(
 PRODUCT = re.compile(
     rf"Home[ \u00a0-]Assistant[ \u00a0-](?:{RULES['productNames']})", re.A
 )
+# "d'Home Assistant" can not become "d'Power Pilot". The build makes "de" of it,
+# but Italian says "di", and "l'" becomes something else in every language.
+WRONG_WORD = re.compile(r"\w['’]+Power[ \u00a0-]Pilot")
+WRONG_WORD_ITALIAN = re.compile(r"\bde Power[ \u00a0-]Pilot", re.I)
 OWN_CLOUD = re.compile(r"Power[ \u00a0-]Pilot[ \u00a0-](?:Link|Cloud)\b", re.I)
 KEY_REFERENCE = re.compile(r"\[%key:([^%]+)%\]")
 BUILT_TRANSLATION = re.compile(
@@ -184,6 +188,8 @@ def text_problem(key, text, language):
     names = len(NAME_IN_TEXT.findall(PRODUCT.sub("", text)))
     if names > (key in KEEP_FIRST and not PRODUCT.search(text)):
         return "still has the old name"
+    if WRONG_WORD.search(text) or (base == "it" and WRONG_WORD_ITALIAN.search(text)):
+        return "wrong word before the name, write the text in brand/own-texts.json"
     if not text and language == "en":
         return "empty"
     return None

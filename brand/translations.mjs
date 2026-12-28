@@ -20,9 +20,10 @@ const CLOUD =
 
 // Upstream's translators also wrote "Home assistant", "Home Assistent" and a
 // few typos. Lowercase with a hyphen is left alone, that is a web address.
+// French has "d'Home Assistant", but "de Power Pilot". Core has the same rule.
 const nameRegExp = (exception) =>
   new RegExp(
-    `(?:Home([ \\u00a0-])|home([ \\u00a0]))${exception}` +
+    `(?:\\b([Dd])['’])?(?:Home([ \\u00a0-])|home([ \\u00a0]))${exception}` +
       "[Aa]ssis(?:tatnt|tatn|tant|tent|tance|ten|tat|tan|ant)",
     "g"
   );
@@ -46,7 +47,11 @@ export const brandText = (text, keepFirst = false) => {
   }
   return text
     .replace(NAME_POLISH_LOCATIVE, "Power$1Pilocie")
-    .replace(NAME, (_match, upper, lower) => `Power${upper ?? lower}Pilot`)
+    .replace(
+      NAME,
+      (_match, d, upper, lower) =>
+        `${d ? `${d}e ` : ""}Power${upper ?? lower}Pilot`
+    )
     .replace(NAME_ONE_WORD, "Power Pilot");
 };
 
