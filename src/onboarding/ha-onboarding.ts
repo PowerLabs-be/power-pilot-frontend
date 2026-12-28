@@ -231,12 +231,7 @@ class HaOnboarding extends litLocalizeLiteMixin(HassElement) {
   protected updated(changedProps: PropertyValues) {
     super.updated(changedProps);
     if (changedProps.has("_page")) {
-      this._restoring =
-        this._page === "restore_backup"
-          ? "upload"
-          : this._page === "restore_backup_cloud"
-            ? "cloud"
-            : undefined;
+      this._restoring = this._page === "restore_backup" ? "upload" : undefined;
       if (this._page === null && this._steps && !this._steps[0].done) {
         this._init = true;
       }

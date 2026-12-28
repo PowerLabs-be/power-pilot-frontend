@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing } from "lit";
+import { css, html, LitElement } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import type { LocalizeFunc } from "../common/translations/localize";
@@ -22,7 +22,7 @@ export class HaInitPage extends LitElement {
           <p>
             ${
               this.localize?.("ui.init.error.title") ||
-              "Unable to connect to Home Assistant."
+              "Unable to connect to Power Pilot."
             }
           </p>
           <p class="retry-text">
@@ -37,28 +37,6 @@ export class HaInitPage extends LitElement {
               this.localize?.("ui.init.error.retry_now") || "Retry now"
             }</ha-button
           >
-          ${
-            location.host.includes("ui.nabu.casa")
-              ? html`<p>
-                  ${
-                    this.localize?.("ui.init.error.nabu_casa", {
-                      account_link: html`<a href="https://account.nabucasa.com/"
-                        >${
-                          this.localize?.("ui.init.error.nabu_casa_account") ||
-                          "Nabu Casa account page"
-                        }</a
-                      >`,
-                    }) ||
-                    html`It is possible that you are seeing this screen because
-                      your Home Assistant is not currently connected. You can
-                      ask it to come online from your
-                      <a href="https://account.nabucasa.com/"
-                        >Nabu Casa account page</a
-                      >.`
-                  }
-                </p>`
-              : nothing
-          }
         `
       : html`<p
           class=${classMap({ "loading-text": !this.migration, rtl: document.dir === "rtl" })}
@@ -68,7 +46,7 @@ export class HaInitPage extends LitElement {
               ? html`<span class="migration-text"
                   >${
                     this.localize?.("ui.init.migration") ||
-                    "Database upgrade is in progress, Home Assistant will not start until the upgrade is completed.\n\nThe upgrade may need a long time to complete, please be patient."
+                    "Database upgrade is in progress, Power Pilot will not start until the upgrade is completed.\n\nThe upgrade may need a long time to complete, please be patient."
                   }</span
                 >`
               : this.localize?.("ui.init.loading") || "Loading..."

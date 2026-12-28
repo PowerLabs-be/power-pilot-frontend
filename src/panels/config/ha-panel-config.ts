@@ -66,10 +66,7 @@ class HaPanelConfig extends HassRouterPage {
         tag: "ha-config-tags",
         load: () => import("./tags/ha-config-tags"),
       },
-      cloud: {
-        tag: "ha-config-cloud",
-        load: () => import("./cloud/ha-config-cloud"),
-      },
+      cloud: "dashboard",
       connectivity: {
         tag: "ha-config-connectivity",
         load: () => import("./connectivity/ha-config-connectivity"),

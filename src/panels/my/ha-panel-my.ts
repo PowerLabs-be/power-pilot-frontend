@@ -278,15 +278,6 @@ export const getMyRedirects = (): Redirects => ({
   config: {
     redirect: "/config/dashboard",
   },
-  link: {
-    component: "cloud",
-    redirect: "/config/cloud",
-  },
-  cloud: {
-    // Old key of link, still used by existing links and my.home-assistant.io
-    component: "cloud",
-    redirect: "/config/cloud",
-  },
   config_flow_start: {
     redirect: "/config/integrations/dashboard/add",
     params: {
@@ -542,9 +533,6 @@ export const getMyRedirects = (): Redirects => ({
   },
   network: {
     redirect: "/config/network",
-  },
-  analytics: {
-    redirect: "/config/analytics",
   },
   updates: {
     redirect: "/config/updates",

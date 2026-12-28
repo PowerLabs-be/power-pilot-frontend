@@ -39,11 +39,7 @@ import type { HomeAssistant } from "../../../types";
 const UNLIMITED_LOGIN_ATTEMPTS = -1;
 
 const SCHEMA = memoizeOne(
-  (
-    localize: LocalizeFunc,
-    unlimitedLoginAttempts: boolean,
-    hasPeerCertificate: boolean
-  ) =>
+  (localize: LocalizeFunc, unlimitedLoginAttempts: boolean) =>
     [
       {
         name: "server_port",
@@ -76,11 +72,6 @@ const SCHEMA = memoizeOne(
           {
             name: "ssl_peer_certificate",
             selector: { text: {} },
-          },
-          {
-            name: "ssl_peer_certificate_remote",
-            disabled: !hasPeerCertificate,
-            selector: { boolean: {} },
           },
           {
             name: "ssl_profile",
@@ -248,8 +239,7 @@ class HaConfigHttpForm extends LitElement {
     const formData = this._config ? this._formData(this._config) : undefined;
     const schema = SCHEMA(
       this.hass.localize,
-      !!formData?.login_attempts_unlimited,
-      !!this._config?.ssl_peer_certificate
+      !!formData?.login_attempts_unlimited
     );
 
     const portChanged =

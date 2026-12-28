@@ -10,4 +10,12 @@ describe("isComponentLoaded", () => {
     expect(isComponentLoaded(hass.config, "test_component")).toBe(true);
     expect(isComponentLoaded(hass.config, "other_component")).toBe(false);
   });
+
+  // Core can list its inert stand-in, which has none of the cloud commands.
+  it("should never report the cloud service", () => {
+    const hass = {
+      config: { components: ["cloud"] },
+    } as unknown as HomeAssistant;
+    expect(isComponentLoaded(hass.config, "cloud")).toBe(false);
+  });
 });

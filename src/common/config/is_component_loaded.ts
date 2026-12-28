@@ -4,4 +4,8 @@ import type { HomeAssistant } from "../../types";
 export const isComponentLoaded = (
   hassConfig: HomeAssistant["config"],
   component: string
-): boolean => hassConfig && hassConfig.components.includes(component);
+): boolean =>
+  // Power Pilot has no cloud service. Core may still list the inert stand-in.
+  component !== "cloud" &&
+  hassConfig &&
+  hassConfig.components.includes(component);

@@ -85,7 +85,7 @@ export class HaVoiceAssistantSetupStepPipeline extends LitElement {
     const supportedOptions: SelectBoxOption[] = [];
     const unsupportedOptions: SelectBoxOption[] = [];
 
-    OPTIONS.forEach((option) => {
+    OPTIONS.filter((option) => option !== "cloud").forEach((option) => {
       if (score[option] > 0) {
         supportedOptions.push({
           label: localize(
@@ -350,12 +350,12 @@ export class HaVoiceAssistantSetupStepPipeline extends LitElement {
           return false;
         }
 
-        let pipelineName = "Home Assistant Link";
+        let pipelineName = "Cloud";
         let i = 1;
         while (
           pipelines.pipelines.find((pipeline) => pipeline.name === pipelineName)
         ) {
-          pipelineName = `Home Assistant Link ${i}`;
+          pipelineName = `Cloud ${i}`;
           i++;
         }
 

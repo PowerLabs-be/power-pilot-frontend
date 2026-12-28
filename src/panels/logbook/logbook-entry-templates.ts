@@ -1,7 +1,6 @@
 import {
   mdiCast,
   mdiClockOutline,
-  mdiLinkVariant,
   mdiPuzzle,
   mdiRobot,
   mdiScriptText,
@@ -25,8 +24,6 @@ import type { LogbookCause, LogbookGlyph } from "./logbook-entry-model";
 // Names are the fixed system user names set by core (cloud/cast integrations).
 // Core only renames the old "Home Assistant Cloud" user when Link first uses it.
 const SYSTEM_USER_ICONS: Record<string, string> = {
-  "Home Assistant Link": mdiLinkVariant,
-  "Home Assistant Cloud": mdiLinkVariant,
   "Home Assistant Cast": mdiCast,
 };
 
