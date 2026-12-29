@@ -21,6 +21,7 @@ import {
 } from "../data/onboarding";
 import { showToast } from "../util/toast";
 import "./onboarding-loading";
+import { FormerPort } from "./restore-backup/former-port";
 import "./restore-backup/onboarding-restore-backup-restore";
 import "./restore-backup/onboarding-restore-backup-status";
 import { onBoardingStyles } from "./styles";
@@ -66,6 +67,8 @@ class OnboardingRestoreBackup extends LitElement {
   private _restoreRunning?: boolean;
 
   private _loadedIntegrations = new Set<string>();
+
+  private _formerPort = new FormerPort();
 
   protected render(): TemplateResult {
     return html`
@@ -153,6 +156,14 @@ class OnboardingRestoreBackup extends LitElement {
         if (err.status_code === 404) {
           this._resetAndReload();
           return;
+        }
+
+        if (this._restoreRunning && err.error === "Request error") {
+          const url = await this._formerPort.find();
+          if (url) {
+            this._resetAndReload(url);
+            return;
+          }
         }
 
         this._scheduleLoadBackupInfo(1000);
@@ -264,10 +275,10 @@ class OnboardingRestoreBackup extends LitElement {
     }
   }
 
-  private _resetAndReload() {
+  private _resetAndReload(url = "/") {
     this._restoreRunning = undefined;
     this._backupId = undefined;
-    window.location.replace("/");
+    window.location.replace(url);
   }
 
   private _showCloudBackup() {
