@@ -54,8 +54,8 @@ REMOVED_LOGOS = re.compile(
 # can pick.
 BLUE = re.compile(
     r"(?<!--light-blue-color:)(?<!--light-blue-color: )"
-    r"(?:(?P<fallback>var\(--[\w-]+,\s*)?"
-    r"#(?:001721|002e3e|004156|006787|009ac7|18bcf2|37c8fd|7bd4fb|b9e6fc|dff3fc"
+    r"(?P<fallback>var\(--[\w-]+,\s*|[\"']--[\w-]+[\"'],\s*\[?[\"']?)?"
+    r"(?:#(?:001721|002e3e|004156|006787|009ac7|18bcf2|37c8fd|7bd4fb|b9e6fc|dff3fc"
     r"|eff9fe|0288d1|016194|b3e5fc|44739e|00afff|03a9f4)(?:[0-9a-f]{2})?\b"
     r"|\b(?:0,\s?154,\s?199|3,\s?16[89],\s?244)\b)",
     re.I,
@@ -176,7 +176,8 @@ class Check:
             self.need(
                 False,
                 f"{color} is the blue of Home Assistant, in {sorted(names)[:2]}. In the "
-                "palette: src/resources/theme/color/. In a drawing: brand/assets.mjs",
+                "palette: src/resources/theme/color/. In a drawing: brand/assets.mjs. In "
+                "other code: use a color of the theme, such as var(--primary-color)",
             )
 
     def pages(self, pages):
