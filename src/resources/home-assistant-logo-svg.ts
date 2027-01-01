@@ -1,3 +1,3 @@
 // The Power Labs logo in one color. The name stays, many files import it.
 export const mdiHomeAssistant =
-  "M4.215 1h15.57v12.686h-5.769v-4.727h1.112v-3.232H8.942v17.273H4.215zM9.115 5.866h4.727v12.408h5.943v4.727H9.115z";
+  "M3 5A2 2 0 0 1 5 3L16 3A5 5 0 0 1 21 8A5 5 0 0 1 16 13L15 13L15 9L16 9A1 1 0 0 0 17 8A1 1 0 0 0 16 7L7 7L7 21L3 21ZM9 9L13 9L13 16A1 1 0 0 0 14 17L21 17L21 21L14 21A5 5 0 0 1 9 16Z";

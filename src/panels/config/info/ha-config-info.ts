@@ -77,8 +77,6 @@ class HaConfigInfo extends LitElement {
     const customUiList: { name: string; url: string; version: string }[] =
       (window as any).CUSTOM_UI_LIST || [];
 
-    const isDark = this.hass.themes?.darkMode || false;
-
     return html`
       <hass-subpage
         .hass=${this.hass}
@@ -92,7 +90,6 @@ class HaConfigInfo extends LitElement {
               title=${this.hass.localize(
                 "ui.panel.config.info.home_assistant_logo"
               )}
-              .dark=${isDark}
             >
             </ha-logo-svg>
             <p>${PRODUCT_NAME}</p>
