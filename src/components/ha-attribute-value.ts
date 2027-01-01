@@ -105,6 +105,9 @@ class HaAttributeValue extends LitElement {
   }
 
   static styles = css`
+    a {
+      color: var(--primary-color);
+    }
     pre {
       font-family: inherit;
       font-size: inherit;

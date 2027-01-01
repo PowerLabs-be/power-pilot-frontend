@@ -226,6 +226,9 @@ ${
   }
 
   static styles = css`
+    a {
+      color: var(--primary-color);
+    }
     p {
       margin-top: 0;
     }

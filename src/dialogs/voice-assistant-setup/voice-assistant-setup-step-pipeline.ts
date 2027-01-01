@@ -432,6 +432,9 @@ export class HaVoiceAssistantSetupStepPipeline extends LitElement {
       :host {
         text-align: left;
       }
+      a {
+        color: var(--primary-color);
+      }
       .perf-bar {
         width: 100%;
         height: 10px;

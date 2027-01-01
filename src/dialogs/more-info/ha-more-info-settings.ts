@@ -82,6 +82,9 @@ export class HaMoreInfoSettings extends LitElement {
   static get styles(): CSSResultGroup {
     return [
       css`
+        a {
+          color: var(--primary-color);
+        }
         .content {
           padding: var(--ha-space-2) var(--ha-space-6) var(--ha-space-6)
             var(--ha-space-6);
