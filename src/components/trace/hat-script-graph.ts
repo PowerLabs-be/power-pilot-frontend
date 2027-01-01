@@ -715,7 +715,7 @@ export class HatScriptGraph extends LitElement {
           --connector-color,
           var(--ha-color-border-neutral-loud)
         );
-        --active-clr: var(--active-color, var(--primary-color));
+        --active-clr: var(--active-color, var(--info-color));
         --track-clr: var(
           --track-color,
           var(--ha-color-fill-success-loud-resting)

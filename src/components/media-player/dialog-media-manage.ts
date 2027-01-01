@@ -370,6 +370,9 @@ class DialogMediaManage extends LitElement {
   static get styles(): CSSResultGroup {
     return [
       css`
+        a {
+          color: var(--primary-color);
+        }
         ha-dialog {
           --dialog-content-padding: 0;
         }

@@ -1,5 +1,5 @@
 import type { TemplateResult } from "lit";
-import { html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { fireEvent } from "../../../../../common/dom/fire_event";
 import type { HomeAssistant } from "../../../../../types";
@@ -132,6 +132,12 @@ class DialogSSDPDiscoveryInfo extends LitElement {
       </ha-dialog>
     `;
   }
+
+  static styles = css`
+    a {
+      color: var(--primary-color);
+    }
+  `;
 }
 
 declare global {

@@ -13,9 +13,9 @@ export const colorStyles = css`
 
     /* main interface colors */
     --primary-color: var(--ha-color-primary-40);
-    --dark-primary-color: #0288d1;
-    --darker-primary-color: #016194;
-    --light-primary-color: #b3e5fc;
+    --dark-primary-color: #009283;
+    --darker-primary-color: #00685d;
+    --light-primary-color: #b2e8de;
     --accent-color: #ff9800;
     --divider-color: rgba(0, 0, 0, 0.12);
     --outline-color: rgba(0, 0, 0, 0.12);
@@ -23,7 +23,7 @@ export const colorStyles = css`
     --shadow-color: rgba(0, 0, 0, 0.16);
 
     /* rgb */
-    --rgb-primary-color: 0, 154, 199;
+    --rgb-primary-color: 0, 160, 144;
     --rgb-accent-color: 255, 152, 0;
     --rgb-primary-text-color: 33, 33, 33;
     --rgb-secondary-text-color: 114, 114, 114;
@@ -392,7 +392,7 @@ export const darkColorStyles = css`
     --map-filter: invert(0.9) hue-rotate(170deg) brightness(1.5) contrast(1.2) saturate(0.3);
     --disabled-color: #464646;
 
-    --ha-button-primary-light-color: #4082a040;
+    --ha-button-primary-light-color: #3b877b40;
     --ha-button-warning-light-color: #917b54c1;
     --ha-button-neutral-color: #d9dae0;
     --ha-button-neutral-light-color: #6a7081;

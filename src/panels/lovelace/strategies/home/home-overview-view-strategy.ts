@@ -244,6 +244,7 @@ export class HomeOverviewViewStrategy extends ReactiveElement {
           vertical: true,
           name: hass.localize("ui.panel.lovelace.strategy.home.devices"),
           icon: "mdi:devices",
+          color: "primary",
           hide_state: true,
           tap_action: {
             action: "navigate",

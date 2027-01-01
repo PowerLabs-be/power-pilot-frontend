@@ -606,6 +606,9 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
   );
 
   static styles = css`
+    a {
+      color: var(--primary-color);
+    }
     .content {
       padding: 28px var(--ha-content-gutter) 0;
       max-width: var(--ha-content-width-narrow);

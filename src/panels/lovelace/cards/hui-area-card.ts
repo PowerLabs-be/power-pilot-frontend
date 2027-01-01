@@ -802,7 +802,7 @@ export class HuiAreaCard extends LitElement implements LovelaceCard {
     tileCardStyle,
     css`
       :host {
-        --tile-color: var(--state-icon-color);
+        --tile-color: var(--primary-color);
       }
       ha-card {
         display: flex;

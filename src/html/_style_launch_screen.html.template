@@ -74,14 +74,14 @@
   }
   #ha-launch-screen .ha-launch-screen-actions input {
     margin: 0 8px 0 0;
-    accent-color: #009ac7;
+    accent-color: #00a090;
   }
   #ha-launch-screen .ha-launch-screen-actions button {
     padding: 8px 16px;
     border: 1px solid currentColor;
     border-radius: 18px;
     background: none;
-    color: #009ac7;
+    color: #00a090;
     font: inherit;
     font-size: 14px;
     font-weight: 500;
