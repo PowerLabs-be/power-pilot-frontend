@@ -4,5 +4,11 @@
     "nl": "Gebaseerd op Home Assistant. Power Pilot is een product van Power Labs. Het is niet verbonden aan en niet goedgekeurd door het Home Assistant-project of de Open Home Foundation.",
     "fr": "Basé sur Home Assistant. Power Pilot est un produit de Power Labs. Il n'est ni affilié au projet Home Assistant ou à l'Open Home Foundation, ni approuvé par eux.",
     "de": "Basiert auf Home Assistant. Power Pilot ist ein Produkt von Power Labs. Es ist weder mit dem Home-Assistant-Projekt oder der Open Home Foundation verbunden noch von ihnen empfohlen."
+  },
+  "ui.panel.page-authorize.authorizing_app": {
+    "en": "You're about to give the {app} app access to your Power Pilot.",
+    "nl": "Je staat op het punt om de {app}-app toegang te geven tot je Power Pilot.",
+    "fr": "Vous allez autoriser l'application {app} à accéder à votre Power Pilot.",
+    "de": "Du gibst der {app}-App Zugriff auf dein Power Pilot."
   }
 }
