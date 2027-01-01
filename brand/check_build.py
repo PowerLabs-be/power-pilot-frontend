@@ -56,7 +56,7 @@ BLUE = re.compile(
     r"(?<!--light-blue-color:)(?<!--light-blue-color: )"
     r"(?P<fallback>var\(--[\w-]+,\s*|[\"']--[\w-]+[\"'],\s*\[?[\"']?)?"
     r"(?:#(?:001721|002e3e|004156|006787|009ac7|18bcf2|37c8fd|7bd4fb|b9e6fc|dff3fc"
-    r"|eff9fe|0288d1|016194|b3e5fc|44739e|00afff|03a9f4)(?:[0-9a-f]{2})?\b"
+    r"|eff9fe|0288d1|016194|b3e5fc|00afff|03a9f4)(?:[0-9a-f]{2})?\b"
     r"|\b(?:0,\s?154,\s?199|3,\s?16[89],\s?244)\b)",
     re.I,
 )

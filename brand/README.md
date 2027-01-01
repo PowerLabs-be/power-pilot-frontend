@@ -37,6 +37,8 @@ The teal is in the built-in theme, the one that the list of themes calls "Power 
 - The eleven steps of `--ha-color-primary-*` are in `src/resources/theme/color/core.globals.ts`. A few loose ones are in `color.globals.ts` next to it.
 - Every step has the hue of our logo and the brightness of the blue that it replaces, so all texts stay as readable as they were.
 - Colors with a meaning stay: warnings, cooling, rain, and solar, grid and battery in the charts about energy. The home in those charts has the color of the theme, so that one is teal.
+- Icons of devices at rest (`--state-icon-color`) stay blue-gray. In teal, a robot vacuum in its dock looks the same as one that cleans.
+- The selected step in the trace of an automation has the color for information. In teal it is hard to find between the green ones.
 - People keep their own theme, or the color that they chose in their profile.
 
 Another teal? Change it there, in `assets.mjs` and `src/html/_style_launch_screen.html.template`, make `screenshot-1.png` again, and change the two other repositories: `use_own_color` and the start test in `power-pilot-core`, and `transform/colors.py` in `power-pilot-android`.

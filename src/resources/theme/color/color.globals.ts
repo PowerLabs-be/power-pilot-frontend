@@ -52,7 +52,7 @@ export const colorStyles = css`
     --label-badge-grey: #9e9e9e;
 
     /* states icon */
-    --state-icon-color: #297c70;
+    --state-icon-color: #44739e;
     /* an error state is anything that would be considered an error */
     /* --state-icon-error-color: #db4437; derived from error-color */
 
