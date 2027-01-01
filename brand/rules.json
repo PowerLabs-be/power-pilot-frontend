@@ -34,8 +34,7 @@
   "keepFirst": {
     "First the phone app or the website, then our own product": [
       "ui.panel.config.integrations.config_flow.no_config_flow",
-      "ui.panel.config.network.http.port_warning",
-      "ui.panel.page-authorize.authorizing_app"
+      "ui.panel.config.network.http.port_warning"
     ]
   },
   "productNames": "Connect Z(?:BT|WA)|SkyConnect\\b|Green\\b|Yellow\\b|Blue\\b|Voice Preview Edition|Cast\\b|Companion\\b|iOS\\b|Android\\b",
