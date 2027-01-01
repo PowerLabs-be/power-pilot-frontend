@@ -49,6 +49,19 @@ REMOVED_LOGOS = re.compile(
     r"static/(?:icons/(?:logo_)?ohf\.svg"
     r"|images/(?:logo_nabu_casa|ohf-badge|open-home-foundation))"
 )
+# Home Assistant's blue: its palette, and the places where it is written out. Not
+# blue: a value that only counts without a theme, and the light blue that a user
+# can pick.
+BLUE = re.compile(
+    r"(?<!--light-blue-color:)(?<!--light-blue-color: )"
+    r"(?:(?P<fallback>var\(--[\w-]+,\s*)?"
+    r"#(?:001721|002e3e|004156|006787|009ac7|18bcf2|37c8fd|7bd4fb|b9e6fc|dff3fc"
+    r"|eff9fe|0288d1|016194|b3e5fc|44739e|00afff|03a9f4)(?:[0-9a-f]{2})?\b"
+    r"|\b(?:0,\s?154,\s?199|3,\s?16[89],\s?244)\b)",
+    re.I,
+)
+# The QR codes of the official phone app, with its logo
+BLUE_IMAGES = re.compile(r"static/images/qr-(?:app|play)store\.svg")
 
 
 def flatten(tree, prefix=""):
@@ -148,6 +161,23 @@ class Check:
             "src/util/brand.ts. The cloud service? Remove it. A name that must stay? "
             "Add it to nameInCode in brand/rules.json",
         )
+
+    def colors(self):
+        """Look for the blue of Home Assistant in the code and the drawings."""
+        found = {}
+        for name, data in self.files.items():
+            if name.endswith((".js", ".html", ".css", ".svg")) and not (
+                BLUE_IMAGES.fullmatch(name)
+            ):
+                for match in BLUE.finditer(data.decode("utf-8", "replace")):
+                    if not match["fallback"]:
+                        found.setdefault(match[0].lower(), set()).add(name)
+        for color, names in sorted(found.items()):
+            self.need(
+                False,
+                f"{color} is the blue of Home Assistant, in {sorted(names)[:2]}. In the "
+                "palette: src/resources/theme/color/. In a drawing: brand/assets.mjs",
+            )
 
     def pages(self, pages):
         """Check the HTML pages."""
@@ -249,6 +279,7 @@ def check_wheel(path):
         check.need(name in check.files, f"{name} is missing")
     check.translations()
     check.code()
+    check.colors()
     check.pages(("index.html", "authorize.html", "onboarding.html"))
     check.images("public")
     return check.report()
@@ -265,6 +296,7 @@ def check_landing_page(path):
     check = Check(path.name, files)
     check.translations("landing-page.")
     check.code()
+    check.colors()
     check.pages(("index.html",))
     check.images("landing-page/public")
     return check.report()

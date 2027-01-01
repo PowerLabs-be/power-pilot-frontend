@@ -15,17 +15,17 @@ export const coreColorStyles = css`
     --ha-color-white: #ffffff;
 
     /* primary */
-    --ha-color-primary-05: #001721;
-    --ha-color-primary-10: #002e3e;
-    --ha-color-primary-20: #004156;
-    --ha-color-primary-30: #006787;
-    --ha-color-primary-40: #009ac7;
-    --ha-color-primary-50: #18bcf2;
-    --ha-color-primary-60: #37c8fd;
-    --ha-color-primary-70: #7bd4fb;
-    --ha-color-primary-80: #b9e6fc;
-    --ha-color-primary-90: #dff3fc;
-    --ha-color-primary-95: #eff9fe;
+    --ha-color-primary-05: #001815;
+    --ha-color-primary-10: #00302a;
+    --ha-color-primary-20: #00443c;
+    --ha-color-primary-30: #006b60;
+    --ha-color-primary-40: #00a090;
+    --ha-color-primary-50: #00c4b0;
+    --ha-color-primary-60: #29d0bc;
+    --ha-color-primary-70: #78daca;
+    --ha-color-primary-80: #b8e9e0;
+    --ha-color-primary-90: #dff4f0;
+    --ha-color-primary-95: #effaf7;
 
     /* neutral */
     --ha-color-neutral-05: #141414;

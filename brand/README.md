@@ -20,15 +20,26 @@ This branch is Home Assistant's frontend, at the tag in `upstream.json`, plus a 
 | `own-texts.json`           | Our own texts and translations                                                                      |
 | `rules.json`               | Which texts keep the name Home Assistant and why                                                    |
 | `translations.mjs`         | Applies the rules and our own texts to every language, and to the page templates                    |
-| `assets.mjs`               | Puts our images over the upstream ones too, and removes unused logos                                |
+| `assets.mjs`               | Puts our images over the upstream ones too, makes blue drawings teal, and removes unused logos      |
 | `make_icons.py`            | Draws all icons from the logo. When the logo changes: its first lines say what else to change       |
 | `test.sh`                  | Checks types and style and runs the unit tests, the same on your computer and in GitHub             |
 | `build.sh`                 | Builds everything in order, the same on your computer and in GitHub                                 |
-| `check_build.py`           | Checks the finished files. The build stops when a name or logo slipped through                      |
+| `check_build.py`           | Checks the finished files. The build stops when a name, logo or blue slipped through                |
 
 Upstream's workflow files stay as they are, `.husky/pre-commit` skips the check of a merge, and `.github/README.md` is ours.
 
 A text about the cloud service becomes empty in every language when its **English** source names the service. The frontend shows nothing for an empty text.
+
+## Colors
+
+The teal is in the built-in theme, the one that the list of themes calls "Power Pilot", and not in an extra theme. Home Assistant loads extra themes after the login, so the login page and the first start would stay blue.
+
+- The eleven steps of `--ha-color-primary-*` are in `src/resources/theme/color/core.globals.ts`. A few loose ones are in `color.globals.ts` next to it.
+- Every step has the hue of our logo and the brightness of the blue that it replaces, so all texts stay as readable as they were.
+- Colors with a meaning stay: warnings, cooling, rain, and the charts about energy.
+- People keep their own theme, or the color that they chose in their profile.
+
+Another teal? Change it there, in `assets.mjs` and `src/html/_style_launch_screen.html.template`, and in the two other repositories: `use_own_color` in `power-pilot-core`, and the colors of the app in `power-pilot-android`.
 
 ## Agreements with Power Pilot Core
 

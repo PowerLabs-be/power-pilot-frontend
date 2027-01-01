@@ -23,9 +23,45 @@ const REMOVE = {
   landingPage: ["static/icons/logo_ohf.svg", "static/icons/ohf.svg"],
 };
 
+// Drawings of upstream with Home Assistant's blue written in them. The colors of
+// the interface itself are in src/resources/theme/color/.
+const BLUE = /#(?:009AC7|00AFFF|03A9F4)\b/gi;
+const TEAL = "#00A090";
+const RECOLOR = {
+  app: [
+    "static/images/dashboard-options/dark",
+    "static/images/dashboard-options/light",
+    "static/images/form",
+    "static/images/z-wave-add-node",
+  ],
+  landingPage: [],
+};
+
+const recolor = (folder) => {
+  let found = 0;
+  for (const name of fs.readdirSync(folder)) {
+    if (!name.endsWith(".svg")) {
+      continue;
+    }
+    const file = join(folder, name);
+    const old = fs.readFileSync(file, "utf8");
+    const svg = old.replace(BLUE, TEAL);
+    if (svg !== old) {
+      fs.writeFileSync(file, svg);
+      found++;
+    }
+  }
+  if (!found) {
+    throw new Error(`${folder} has no blue drawings any more`);
+  }
+};
+
 export const copyBrandAssets = (target, outputRoot) => {
   for (const file of REMOVE[target]) {
     fs.unlinkSync(join(outputRoot, file));
+  }
+  for (const folder of RECOLOR[target]) {
+    recolor(join(outputRoot, folder));
   }
   const staticDir = join(outputRoot, "static");
   fs.copySync(join(staticDir, "power-pilot"), staticDir, {
