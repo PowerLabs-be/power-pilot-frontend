@@ -43,7 +43,7 @@ class SupervisorErrorScreen extends LitElement {
               <li>
                 <a
                   class="supervisor_error-link"
-                  href="http://homeassistant.local:4357"
+                  href="http://${window.location.hostname}:4357"
                   target="_blank"
                   rel="noreferrer"
                 >

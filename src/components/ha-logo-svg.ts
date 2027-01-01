@@ -1,19 +1,19 @@
 import type { TemplateResult } from "lit";
 import { css, LitElement, html } from "lit";
-import { customElement, property } from "lit/decorators";
+import { customElement } from "lit/decorators";
 
-/** The Power Labs logo, see brand/README.md. */
+/** The Power Labs logo, the same for light and dark. See brand/README.md. */
 @customElement("ha-logo-svg")
 export class HaLogoSvg extends LitElement {
-  /** Use the variant for dark backgrounds. */
-  @property({ type: Boolean }) public dark = false;
-
   protected render(): TemplateResult {
-    return html`<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 50 700 700">
-      <path fill="#1EA851" d="M175 87h448v365h-166v-136h32v-93H311v497H175z" />
+    return html`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
       <path
-        fill=${this.dark ? "#a0a0a0" : "#000000"}
-        d="M316 227h136v357h171v136H316z"
+        fill="#04A695"
+        d="M40 88A48 48 0 0 1 88 40L358.24 40A117.12 117.12 0 0 1 475.36 157.12A117.12 117.12 0 0 1 358.24 274.24L328 274.24L328 181.12L355.36 181.12A24 24 0 0 0 379.36 157.12A24 24 0 0 0 355.36 133.12L136 133.12L136 472L40 472Z"
+      />
+      <path
+        fill="#8F57E4"
+        d="M184 181.12L280 181.12L280 354.88A24 24 0 0 0 304 378.88L472 378.88L472 472L304 472A120 120 0 0 1 184 352Z"
       />
     </svg>`;
   }

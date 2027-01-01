@@ -21,7 +21,7 @@ This branch is Home Assistant's frontend, at the tag in `upstream.json`, plus a 
 | `rules.json`               | Which texts keep the name Home Assistant and why                                                    |
 | `translations.mjs`         | Applies the rules and our own texts to every language, and to the page templates                    |
 | `assets.mjs`               | Puts our images over the upstream ones too, and removes unused logos                                |
-| `make_icons.py`            | Draws all icons from the logo. Run it again when the logo changes                                   |
+| `make_icons.py`            | Draws all icons from the logo. When the logo changes: its first lines say what else to change       |
 | `test.sh`                  | Checks types and style and runs the unit tests, the same on your computer and in GitHub             |
 | `build.sh`                 | Builds everything in order, the same on your computer and in GitHub                                 |
 | `check_build.py`           | Checks the finished files. The build stops when a name or logo slipped through                      |
